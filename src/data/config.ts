@@ -43,6 +43,8 @@ export interface FeaturedLink {
   ctaLabel: string;
   url: string;
   icon: IconName;
+  /** Imagem personalizada opcional no lugar do ícone */
+  imageUrl?: string;
   accent: AccentColor;
   meta?: string;
 }
@@ -53,6 +55,8 @@ export interface LinkItem {
   subtitle?: string;
   url: string;
   icon: IconName;
+  /** Imagem personalizada opcional no lugar do ícone padrão */
+  imageUrl?: string;
   accent?: AccentColor;
   badge?: string;
 }

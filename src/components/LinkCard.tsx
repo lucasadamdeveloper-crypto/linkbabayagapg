@@ -44,15 +44,23 @@ export function LinkCard({ item, index }: LinkCardProps) {
           }`}
         />
 
-        {/* Ícone à esquerda */}
+        {/* Ícone ou imagem personalizada à esquerda */}
         <div
-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-all duration-300 group-hover:scale-110 group-hover:-rotate-3 sm:h-12 sm:w-12 ${
+          className={`flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border transition-all duration-300 group-hover:scale-110 group-hover:-rotate-3 sm:h-12 sm:w-12 ${
             isYellow
               ? "border-[#FFD600]/25 bg-[#FFD600]/10 text-[#FFD600] group-hover:border-[#FFD600]/50 group-hover:bg-[#FFD600]/20"
               : "border-[#00A3FF]/25 bg-[#00A3FF]/10 text-[#00A3FF] group-hover:border-[#00A3FF]/50 group-hover:bg-[#00A3FF]/20"
           }`}
         >
-          <BrandIcon name={item.icon} className="h-5 w-5 sm:h-5.5 sm:w-5.5" />
+          {item.imageUrl ? (
+            <img
+              src={item.imageUrl}
+              alt={item.title}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <BrandIcon name={item.icon} className="h-5 w-5 sm:h-5.5 sm:w-5.5" />
+          )}
         </div>
 
         {/* Título + Badge + Subtítulo opcional */}

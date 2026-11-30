@@ -77,13 +77,21 @@ export function FeaturedCard({ featured, itemVariants }: FeaturedCardProps) {
             {/* Corpo do Card: Ícone + Título + Subtítulo */}
             <div className="flex items-start gap-4">
               <div
-                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3 sm:h-14 sm:w-14 ${
+                className={`flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3 sm:h-14 sm:w-14 ${
                   isYellow
                     ? "border-[#FFD600]/35 bg-[#FFD600]/15 text-[#FFD600]"
                     : "border-[#00A3FF]/35 bg-[#00A3FF]/15 text-[#00A3FF]"
                 }`}
               >
-                <BrandIcon name={featured.icon} className="h-6 w-6 sm:h-7 sm:w-7" />
+                {featured.imageUrl ? (
+                  <img
+                    src={featured.imageUrl}
+                    alt={featured.title}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <BrandIcon name={featured.icon} className="h-6 w-6 sm:h-7 sm:w-7" />
+                )}
               </div>
 
               <div className="min-w-0 flex-1">

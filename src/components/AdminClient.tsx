@@ -15,6 +15,7 @@ import {
   Save,
   Trash2,
   Upload,
+  X,
 } from "lucide-react";
 import type {
   AccentColor,
@@ -145,38 +146,59 @@ export function AdminClient({
     }
   };
 
-  const handleAvatarUpload = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  const processImageFile = (
+    file: File,
+    size: number,
+    preserveAlpha: boolean,
+    onDone: (dataUrl: string) => void
+  ) => {
     const reader = new FileReader();
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const size = 360;
         const canvas = document.createElement("canvas");
         canvas.width = size;
         canvas.height = size;
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
 
-        // Crop central quadrado
+        // Crop central quadrado mantendo proporção
         const minSide = Math.min(img.width, img.height);
         const sx = (img.width - minSide) / 2;
         const sy = (img.height - minSide) / 2;
         ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
 
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
-        setConfig((prev) => ({
-          ...prev,
-          profile: { ...prev.profile, avatarUrl: dataUrl },
-        }));
+        const mimeType = preserveAlpha ? "image/webp" : "image/jpeg";
+        const dataUrl = canvas.toDataURL(mimeType, 0.88);
+        onDone(dataUrl);
       };
       if (typeof reader.result === "string") {
         img.src = reader.result;
       }
     };
     reader.readAsDataURL(file);
+  };
+
+  const handleAvatarUpload = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    processImageFile(file, 360, false, (dataUrl) => {
+      setConfig((prev) => ({
+        ...prev,
+        profile: { ...prev.profile, avatarUrl: dataUrl },
+      }));
+    });
+  };
+
+  const handleLinkImageUpload = (
+    index: number,
+    e: ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    processImageFile(file, 144, true, (dataUrl) => {
+      updateLink(index, { imageUrl: dataUrl });
+    });
   };
 
   const addLink = () => {
@@ -416,13 +438,21 @@ export function AdminClient({
                 <div className="mb-3 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span
-                      className={`flex h-8 w-8 items-center justify-center rounded-lg border ${
+                      className={`flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg border ${
                         link.accent === "yellow"
                           ? "border-[#FFD600]/40 bg-[#FFD600]/10 text-[#FFD600]"
                           : "border-[#00A3FF]/40 bg-[#00A3FF]/10 text-[#00A3FF]"
                       }`}
                     >
-                      <BrandIcon name={link.icon} className="h-4 w-4" />
+                      {link.imageUrl ? (
+                        <img
+                          src={link.imageUrl}
+                          alt={link.title}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <BrandIcon name={link.icon} className="h-4 w-4" />
+                      )}
                     </span>
                     <span className="text-xs font-semibold text-slate-300">
                       Link #{idx + 1}
@@ -552,6 +582,51 @@ export function AdminClient({
                         placeholder="NOVO"
                         className="w-full rounded-lg border border-white/15 bg-[#0B0D14] px-2.5 py-2 text-xs text-white outline-none focus:border-[#00A3FF]"
                       />
+                    </div>
+                  </div>
+
+                  {/* Imagem personalizada no lugar do ícone */}
+                  <div className="sm:col-span-2">
+                    <label className="mb-1 block text-[11px] text-slate-400">
+                      Imagem personalizada no botão (opcional — substitui o ícone)
+                    </label>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.05] px-3 py-2 text-xs font-medium text-white transition-colors hover:border-[#00A3FF]">
+                        <Upload className="h-3.5 w-3.5 text-[#00A3FF]" />
+                        <span>Enviar imagem</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) => handleLinkImageUpload(idx, e)}
+                          className="hidden"
+                        />
+                      </label>
+
+                      <input
+                        type="text"
+                        value={
+                          link.imageUrl?.startsWith("data:")
+                            ? "Imagem enviada do dispositivo"
+                            : link.imageUrl || ""
+                        }
+                        readOnly={Boolean(link.imageUrl?.startsWith("data:"))}
+                        onChange={(e) =>
+                          updateLink(idx, { imageUrl: e.target.value })
+                        }
+                        placeholder="Ou cole a URL de uma imagem (https://...)"
+                        className="min-w-[180px] flex-1 rounded-lg border border-white/15 bg-[#0B0D14] px-3 py-2 text-xs text-slate-200 outline-none focus:border-[#00A3FF]"
+                      />
+
+                      {link.imageUrl && (
+                        <button
+                          type="button"
+                          onClick={() => updateLink(idx, { imageUrl: undefined })}
+                          className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/[0.05] px-2.5 py-2 text-xs text-slate-300 transition-colors hover:border-red-400/50 hover:text-red-300"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                          <span>Usar ícone</span>
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>

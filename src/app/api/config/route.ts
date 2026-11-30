@@ -26,8 +26,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, config, storage });
   } catch (error) {
     console.error("Erro ao salvar configuração:", error);
+    const rawMessage =
+      error instanceof Error ? error.message : "Erro desconhecido";
+    // Remove eventuais credenciais caso apareçam em mensagens de conexão
+    const safeMessage = rawMessage.replace(/postgresql:\/\/[^@\s]+@/gi, "postgresql://***@");
     return NextResponse.json(
-      { error: "Falha ao salvar alterações no banco de dados." },
+      { error: `Falha ao salvar no banco de dados: ${safeMessage}` },
       { status: 500 }
     );
   }

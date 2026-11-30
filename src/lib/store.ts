@@ -11,7 +11,10 @@ declare global {
 }
 
 function getPool(): Pool | null {
-  const databaseUrl = process.env.DATABASE_URL;
+  const rawUrl = process.env.DATABASE_URL;
+  if (!rawUrl) return null;
+
+  const databaseUrl = rawUrl.trim().replace(/^["']|["']$/g, "");
   if (!databaseUrl) return null;
 
   if (!globalThis.__sitePgPool) {
@@ -45,6 +48,7 @@ export function normalizeUrl(raw: string | undefined): string {
     trimmed.startsWith("http://") ||
     trimmed.startsWith("https://") ||
     trimmed.startsWith("mailto:") ||
+    trimmed.startsWith("data:image/") ||
     trimmed.startsWith("/")
   ) {
     return trimmed;
@@ -107,6 +111,9 @@ export function sanitizeSiteConfig(input: Partial<SiteConfig>): SiteConfig {
         input.featured?.ctaLabel?.trim() || siteConfig.featured.ctaLabel,
       url: normalizeUrl(input.featured?.url || siteConfig.featured.url),
       icon: input.featured?.icon || siteConfig.featured.icon,
+      imageUrl: input.featured?.imageUrl?.trim()
+        ? normalizeUrl(input.featured.imageUrl)
+        : undefined,
       accent: input.featured?.accent === "blue" ? "blue" : "yellow",
       meta: input.featured?.meta?.trim() || undefined,
     },
@@ -119,6 +126,7 @@ export function sanitizeSiteConfig(input: Partial<SiteConfig>): SiteConfig {
             subtitle: l.subtitle?.trim() || undefined,
             url: normalizeUrl(l.url),
             icon: l.icon || "globe",
+            imageUrl: l.imageUrl?.trim() ? normalizeUrl(l.imageUrl) : undefined,
             accent: l.accent === "yellow" ? "yellow" : "blue",
             badge: l.badge?.trim() || undefined,
           }))
@@ -193,6 +201,12 @@ export async function saveSiteConfig(
       [JSON.stringify(sanitized)]
     );
     return { config: sanitized, storage: "postgres" };
+  }
+
+  if (process.env.VERCEL) {
+    throw new Error(
+      "DATABASE_URL não encontrada no ambiente da Vercel. Verifique Settings -> Environment Variables e faça um Redeploy."
+    );
   }
 
   await fs.mkdir(path.dirname(LOCAL_CONFIG_PATH), { recursive: true });
