@@ -4,6 +4,8 @@
   --bg-deep: #050507;
   --accent-blue: #00a3ff;
   --accent-yellow: #ffd600;
+  --font-inter: "Inter", system-ui, -apple-system, sans-serif;
+  --font-space-grotesk: "Space Grotesk", system-ui, -apple-system, sans-serif;
 }
 
 html {
