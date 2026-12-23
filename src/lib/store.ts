@@ -1,7 +1,7 @@
 import fs from "fs/promises";
 import path from "path";
 import { Pool } from "pg";
-import { siteConfig, type SiteConfig } from "@/data/config";
+import { siteConfig, type GamesPackConfig, type SiteConfig } from "@/data/config";
 
 const LOCAL_CONFIG_PATH = path.join(process.cwd(), "data", "site-config.json");
 
@@ -10,7 +10,7 @@ declare global {
   var __sitePgPool: Pool | undefined;
 }
 
-function getPool(): Pool | null {
+export function getPool(): Pool | null {
   const rawUrl = process.env.DATABASE_URL;
   if (!rawUrl) return null;
 
@@ -56,7 +56,15 @@ export function normalizeUrl(raw: string | undefined): string {
   return `https://${trimmed}`;
 }
 
+export const defaultGamesPack: GamesPackConfig = siteConfig.gamesPack!;
+
 export function sanitizeSiteConfig(input: Partial<SiteConfig>): SiteConfig {
+  const rawPrice = Number(input.gamesPack?.price);
+  const validPrice =
+    Number.isFinite(rawPrice) && rawPrice >= 1 && rawPrice <= 999
+      ? Math.round(rawPrice * 100) / 100
+      : defaultGamesPack.price;
+
   return {
     metadata: {
       title: input.metadata?.title?.trim() || siteConfig.metadata.title,
@@ -131,6 +139,32 @@ export function sanitizeSiteConfig(input: Partial<SiteConfig>): SiteConfig {
             badge: l.badge?.trim() || undefined,
           }))
       : siteConfig.links,
+    gamesPack: {
+      enabled:
+        typeof input.gamesPack?.enabled === "boolean"
+          ? input.gamesPack.enabled
+          : defaultGamesPack.enabled,
+      badge: input.gamesPack?.badge?.trim() || defaultGamesPack.badge,
+      title: input.gamesPack?.title?.trim() || defaultGamesPack.title,
+      subtitle:
+        input.gamesPack?.subtitle?.trim() ?? defaultGamesPack.subtitle,
+      supportNote:
+        input.gamesPack?.supportNote?.trim() ?? defaultGamesPack.supportNote,
+      price: validPrice,
+      buttonLabel:
+        input.gamesPack?.buttonLabel?.trim() || defaultGamesPack.buttonLabel,
+      highlights:
+        Array.isArray(input.gamesPack?.highlights) &&
+        input.gamesPack.highlights.some((h) => h?.trim())
+          ? input.gamesPack.highlights
+              .map((h) => h.trim())
+              .filter(Boolean)
+              .slice(0, 8)
+          : defaultGamesPack.highlights,
+      fallbackPdfUrl: input.gamesPack?.fallbackPdfUrl?.trim()
+        ? normalizeUrl(input.gamesPack.fallbackPdfUrl)
+        : undefined,
+    },
     footer: {
       copyrightName:
         input.footer?.copyrightName?.trim() || siteConfig.footer.copyrightName,

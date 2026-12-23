@@ -61,6 +61,18 @@ export interface LinkItem {
   badge?: string;
 }
 
+export interface GamesPackConfig {
+  enabled: boolean;
+  badge: string;
+  title: string;
+  subtitle: string;
+  supportNote: string;
+  price: number;
+  buttonLabel: string;
+  highlights: string[];
+  fallbackPdfUrl?: string;
+}
+
 export interface SiteConfig {
   metadata: {
     title: string;
@@ -83,6 +95,7 @@ export interface SiteConfig {
   socials: SocialItem[];
   featured: FeaturedLink;
   links: LinkItem[];
+  gamesPack?: GamesPackConfig;
   footer: {
     copyrightName: string;
     tagline: string;
@@ -180,6 +193,24 @@ export const siteConfig: SiteConfig = {
       badge: "SITE",
     },
   ],
+
+  gamesPack: {
+    enabled: true,
+    badge: "Edição pra Fortalecer o Criador",
+    title: "Milhares de Jogos Clássicos Direto no Navegador",
+    subtitle:
+      "Todos os jogos nostálgicos antigos que foram portados para rodar direto no navegador, reunidos e organizados em um único PDF.",
+    supportNote:
+      "Esse valor simbólico de R$ 4,99 não é para ficar rico — serve apenas para apoiar o produtor pelo trabalho de curadoria e manter as próximas atualizações do PDF com novos jogos.",
+    price: 4.99,
+    buttonLabel: "Apoiar e Pegar o PDF",
+    highlights: [
+      "Milhares de jogos retrô portados para rodar no navegador",
+      "Organizado em um PDF prático para PC e celular",
+      "Liberação imediata na tela após o Pix + cópia no e-mail",
+      "Apoio direto para manter o canal e novas atualizações",
+    ],
+  },
 
   footer: {
     copyrightName: "BABAYAGAPG",

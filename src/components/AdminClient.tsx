@@ -2,6 +2,7 @@
 
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowDown,
   ArrowUp,
@@ -9,6 +10,8 @@ import {
   ExternalLink,
   Eye,
   EyeOff,
+  FileText,
+  Gamepad2,
   Lock,
   LogOut,
   Plus,
@@ -19,17 +22,32 @@ import {
 } from "lucide-react";
 import type {
   AccentColor,
+  GamesPackConfig,
   IconName,
   LinkItem,
   SiteConfig,
   SocialItem,
   StatusMode,
 } from "@/data/config";
+import type { PdfMetadata } from "@/lib/orders";
 import { BrandIcon } from "@/components/Icons";
+
+interface RecentOrderItem {
+  id: string;
+  email: string;
+  amount: number;
+  status: string;
+  emailSent: boolean;
+  downloadCount: number;
+  createdAt: string;
+  paidAt: string | null;
+}
 
 interface AdminClientProps {
   initialAuthenticated: boolean;
   initialConfig: SiteConfig;
+  initialPdfMetadata: PdfMetadata;
+  initialOrders: RecentOrderItem[];
 }
 
 const ICON_OPTIONS: { value: IconName; label: string }[] = [
@@ -58,7 +76,10 @@ const STATUS_MODES: { value: StatusMode; label: string }[] = [
 export function AdminClient({
   initialAuthenticated,
   initialConfig,
+  initialPdfMetadata,
+  initialOrders,
 }: AdminClientProps) {
+  const router = useRouter();
   const [authenticated, setAuthenticated] = useState(initialAuthenticated);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -66,6 +87,12 @@ export function AdminClient({
   const [loggingIn, setLoggingIn] = useState(false);
 
   const [config, setConfig] = useState<SiteConfig>(initialConfig);
+  const [pdfMeta, setPdfMeta] = useState<PdfMetadata>(initialPdfMetadata);
+  const [uploadingPdf, setUploadingPdf] = useState(false);
+  const [pdfStatusMessage, setPdfStatusMessage] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<{
     type: "success" | "error";
@@ -88,6 +115,7 @@ export function AdminClient({
       } else {
         setAuthenticated(true);
         setPassword("");
+        router.refresh();
       }
     } catch {
       setLoginError("Erro de conexão ao tentar entrar.");
@@ -199,6 +227,87 @@ export function AdminClient({
     processImageFile(file, 144, true, (dataUrl) => {
       updateLink(index, { imageUrl: dataUrl });
     });
+  };
+
+  const handlePdfUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingPdf(true);
+    setPdfStatusMessage(null);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const res = await fetch("/api/admin/pdf", {
+        method: "POST",
+        body: formData,
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        metadata?: PdfMetadata;
+        error?: string;
+      };
+
+      if (!res.ok || !data.metadata) {
+        setPdfStatusMessage({
+          type: "error",
+          text: data.error || "Erro ao enviar PDF.",
+        });
+      } else {
+        setPdfMeta(data.metadata);
+        setPdfStatusMessage({
+          type: "success",
+          text: `PDF "${data.metadata.filename}" salvo e pronto para entrega automática!`,
+        });
+      }
+    } catch {
+      setPdfStatusMessage({
+        type: "error",
+        text: "Falha de rede ao enviar o arquivo PDF.",
+      });
+    } finally {
+      setUploadingPdf(false);
+      e.target.value = "";
+    }
+  };
+
+  const updateGamesPack = (patch: Partial<GamesPackConfig>) => {
+    setConfig((prev) => ({
+      ...prev,
+      gamesPack: {
+        enabled: prev.gamesPack?.enabled ?? true,
+        badge: prev.gamesPack?.badge ?? "Edição pra Fortalecer o Criador",
+        title:
+          prev.gamesPack?.title ??
+          "Milhares de Jogos Clássicos Direto no Navegador",
+        subtitle: prev.gamesPack?.subtitle ?? "",
+        supportNote: prev.gamesPack?.supportNote ?? "",
+        price: prev.gamesPack?.price ?? 4.99,
+        buttonLabel: prev.gamesPack?.buttonLabel ?? "Apoiar e Pegar o PDF",
+        highlights: prev.gamesPack?.highlights ?? [],
+        fallbackPdfUrl: prev.gamesPack?.fallbackPdfUrl,
+        ...patch,
+      },
+    }));
+  };
+
+  const addGamesShortcutToLinks = () => {
+    const alreadyExists = config.links.some((l) => l.url === "/jogos");
+    if (alreadyExists) return;
+    const shortcut: LinkItem = {
+      id: `jogos-${Date.now()}`,
+      title: "Jogos no Navegador (PDF Completo)",
+      subtitle: "Milhares de clássicos retrô organizados • Apoie o canal",
+      url: "/jogos",
+      icon: "gamepad",
+      accent: "yellow",
+      badge: "APOIE",
+    };
+    setConfig((prev) => ({
+      ...prev,
+      links: [shortcut, ...prev.links],
+    }));
   };
 
   const addLink = () => {
@@ -1002,7 +1111,258 @@ export function AdminClient({
           </div>
         </section>
 
-        {/* 5. RODAPÉ & CONTATO COMERCIAL */}
+        {/* 5. PÁGINA DE APOIO & PDF (/jogos) */}
+        <section className="rounded-2xl border border-[#FFD600]/25 bg-[#0B0D14]/85 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#FFD600]/35 bg-[#FFD600]/10 text-[#FFD600]">
+                <Gamepad2 className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="font-display text-base font-bold text-white">
+                  Página de Apoio & PDF (/jogos)
+                </h2>
+                <p className="text-xs text-slate-400">
+                  Envie seu PDF e personalize a página do Pix dinâmico (Mercado Pago).
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {!config.links.some((l) => l.url === "/jogos") && (
+                <button
+                  type="button"
+                  onClick={addGamesShortcutToLinks}
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#00A3FF]/45 bg-[#00A3FF]/15 px-3 py-1.5 text-xs font-bold text-[#00A3FF] hover:bg-[#00A3FF] hover:text-[#050507]"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>Adicionar botão no Linktree</span>
+                </button>
+              )}
+
+              <Link
+                href="/jogos"
+                target="_blank"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-[#FFD600]/50 hover:text-white"
+              >
+                <span>Abrir /jogos</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Upload do PDF */}
+          <div className="mt-4 rounded-xl border border-white/10 bg-[#050507]/80 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#00A3FF]/30 bg-[#00A3FF]/10 text-[#00A3FF]">
+                  <FileText className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-white">
+                    {pdfMeta.exists
+                      ? `PDF atual: ${pdfMeta.filename}`
+                      : "Nenhum PDF enviado ainda"}
+                  </p>
+                  <p className="text-[11px] text-slate-400">
+                    {pdfMeta.exists && pdfMeta.sizeBytes
+                      ? `Tamanho: ${(pdfMeta.sizeBytes / (1024 * 1024)).toFixed(2)} MB`
+                      : "Envie seu PDF (até 4 MB) ou informe um link externo abaixo."}
+                  </p>
+                </div>
+              </div>
+
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#FFD600] px-3.5 py-2 text-xs font-bold text-[#050507] transition-opacity hover:opacity-90">
+                <Upload className="h-3.5 w-3.5" />
+                <span>{uploadingPdf ? "Enviando..." : "Enviar / Trocar PDF"}</span>
+                <input
+                  type="file"
+                  accept="application/pdf,.pdf"
+                  disabled={uploadingPdf}
+                  onChange={handlePdfUpload}
+                  className="hidden"
+                />
+              </label>
+            </div>
+
+            {pdfStatusMessage && (
+              <p
+                className={`mt-3 rounded-lg border px-3 py-2 text-xs ${
+                  pdfStatusMessage.type === "success"
+                    ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
+                    : "border-red-500/40 bg-red-500/10 text-red-300"
+                }`}
+              >
+                {pdfStatusMessage.text}
+              </p>
+            )}
+          </div>
+
+          {/* Configurações da página /jogos */}
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div className="flex items-center justify-between rounded-lg border border-white/10 bg-[#050507] px-3 py-2 sm:col-span-2">
+              <span className="text-xs font-medium text-slate-300">
+                Página /jogos ativada
+              </span>
+              <input
+                type="checkbox"
+                checked={config.gamesPack?.enabled ?? true}
+                onChange={(e) =>
+                  updateGamesPack({ enabled: e.target.checked })
+                }
+                className="accent-[#FFD600]"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-[11px] text-slate-400">
+                Selo no topo
+              </label>
+              <input
+                type="text"
+                value={config.gamesPack?.badge ?? ""}
+                onChange={(e) => updateGamesPack({ badge: e.target.value })}
+                className="w-full rounded-lg border border-white/15 bg-[#050507] px-3 py-2 text-sm text-white outline-none focus:border-[#FFD600]"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-[11px] text-slate-400">
+                Valor de apoio (R$)
+              </label>
+              <input
+                type="number"
+                step="0.01"
+                min="1"
+                value={config.gamesPack?.price ?? 4.99}
+                onChange={(e) =>
+                  updateGamesPack({ price: Number(e.target.value) })
+                }
+                className="w-full rounded-lg border border-white/15 bg-[#050507] px-3 py-2 text-sm text-white outline-none focus:border-[#FFD600]"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="mb-1 block text-[11px] text-slate-400">
+                Título principal da página
+              </label>
+              <input
+                type="text"
+                value={config.gamesPack?.title ?? ""}
+                onChange={(e) => updateGamesPack({ title: e.target.value })}
+                className="w-full rounded-lg border border-white/15 bg-[#050507] px-3 py-2 text-sm text-white outline-none focus:border-[#FFD600]"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="mb-1 block text-[11px] text-slate-400">
+                Subtítulo
+              </label>
+              <textarea
+                rows={2}
+                value={config.gamesPack?.subtitle ?? ""}
+                onChange={(e) => updateGamesPack({ subtitle: e.target.value })}
+                className="w-full rounded-lg border border-white/15 bg-[#050507] px-3 py-2 text-sm text-white outline-none focus:border-[#FFD600]"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="mb-1 block text-[11px] text-slate-400">
+                Mensagem explicando o apoio ao criador
+              </label>
+              <textarea
+                rows={2}
+                value={config.gamesPack?.supportNote ?? ""}
+                onChange={(e) =>
+                  updateGamesPack({ supportNote: e.target.value })
+                }
+                className="w-full rounded-lg border border-white/15 bg-[#050507] px-3 py-2 text-sm text-white outline-none focus:border-[#FFD600]"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-[11px] text-slate-400">
+                Texto do botão Pix
+              </label>
+              <input
+                type="text"
+                value={config.gamesPack?.buttonLabel ?? ""}
+                onChange={(e) =>
+                  updateGamesPack({ buttonLabel: e.target.value })
+                }
+                className="w-full rounded-lg border border-white/15 bg-[#050507] px-3 py-2 text-sm text-white outline-none focus:border-[#FFD600]"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-[11px] text-slate-400">
+                Link externo do PDF (opcional, se &gt; 4 MB)
+              </label>
+              <input
+                type="text"
+                value={config.gamesPack?.fallbackPdfUrl ?? ""}
+                onChange={(e) =>
+                  updateGamesPack({ fallbackPdfUrl: e.target.value })
+                }
+                placeholder="https://..."
+                className="w-full rounded-lg border border-white/15 bg-[#050507] px-3 py-2 text-sm text-white outline-none focus:border-[#FFD600]"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="mb-1 block text-[11px] text-slate-400">
+                Lista de itens inclusos (1 por linha)
+              </label>
+              <textarea
+                rows={4}
+                value={(config.gamesPack?.highlights ?? []).join("\n")}
+                onChange={(e) =>
+                  updateGamesPack({
+                    highlights: e.target.value.split("\n"),
+                  })
+                }
+                className="w-full rounded-lg border border-white/15 bg-[#050507] px-3 py-2 text-sm text-white outline-none focus:border-[#FFD600]"
+              />
+            </div>
+          </div>
+
+          {/* Últimos Apoios Pix */}
+          {initialOrders.length > 0 && (
+            <div className="mt-5 border-t border-white/10 pt-4">
+              <h3 className="text-xs font-bold tracking-wider text-slate-300 uppercase">
+                Últimos Apoios Pix ({initialOrders.length})
+              </h3>
+              <div className="mt-2.5 space-y-2">
+                {initialOrders.map((ord) => (
+                  <div
+                    key={ord.id}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 bg-[#050507]/80 px-3 py-2 text-xs"
+                  >
+                    <span className="font-medium text-slate-200">
+                      {ord.email}
+                    </span>
+                    <div className="flex items-center gap-2.5">
+                      <span className="text-slate-400">
+                        R$ {ord.amount.toFixed(2).replace(".", ",")}
+                      </span>
+                      <span
+                        className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${
+                          ord.status === "paid"
+                            ? "bg-emerald-500/15 text-emerald-300"
+                            : "bg-amber-500/15 text-amber-300"
+                        }`}
+                      >
+                        {ord.status === "paid" ? "Pago" : ord.status}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* 6. RODAPÉ & CONTATO COMERCIAL */}
         <section className="rounded-2xl border border-white/10 bg-[#0B0D14]/80 p-5">
           <h2 className="font-display text-base font-bold text-white">
             Rodapé & Contato Comercial
