@@ -5,6 +5,7 @@ import type { SiteConfig } from "@/data/config";
 import { AmbientBackground } from "@/components/AmbientBackground";
 import { ProfileHeader } from "@/components/ProfileHeader";
 import { FeaturedCard } from "@/components/FeaturedCard";
+import { GamesPackBanner } from "@/components/GamesPackBanner";
 import { LinkCard } from "@/components/LinkCard";
 import { Footer } from "@/components/Footer";
 
@@ -58,6 +59,12 @@ export function BioPageClient({ config }: BioPageClientProps) {
             {/* 2. Card de Destaque (Último Vídeo / Link Principal) */}
             <FeaturedCard
               featured={config.featured}
+              itemVariants={itemVariants}
+            />
+
+            {/* 2.5 Banner Exclusivo: Jogos no Navegador (/jogos) */}
+            <GamesPackBanner
+              gamesPack={config.gamesPack}
               itemVariants={itemVariants}
             />
 
