@@ -18,7 +18,7 @@ export function GamesPackBanner({
 }: GamesPackBannerProps) {
   if (!gamesPack?.enabled) return null;
 
-  const formattedPrice = Number(gamesPack.price || 4.99).toLocaleString(
+  const formattedPrice = Number(gamesPack.price || 2.99).toLocaleString(
     "pt-BR",
     {
       style: "currency",

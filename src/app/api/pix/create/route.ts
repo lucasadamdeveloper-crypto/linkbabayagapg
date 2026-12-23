@@ -32,7 +32,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const amount = Number(gamesPack.price || 4.99);
+    const amount = Number(gamesPack.price || 2.99);
     const orderId = crypto.randomUUID();
     const origin = getOriginFromRequest(request);
     const notificationUrl = `${origin}/api/pix/webhook`;

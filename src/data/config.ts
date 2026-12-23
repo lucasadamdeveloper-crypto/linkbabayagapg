@@ -201,8 +201,8 @@ export const siteConfig: SiteConfig = {
     subtitle:
       "Todos os jogos nostálgicos antigos que foram portados para rodar direto no navegador, reunidos e organizados em um único PDF.",
     supportNote:
-      "Esse valor simbólico de R$ 4,99 não é para ficar rico — serve apenas para apoiar o produtor pelo trabalho de curadoria e manter as próximas atualizações do PDF com novos jogos.",
-    price: 4.99,
+      "Esse valor simbólico de R$ 2,99 não é para ficar rico — serve apenas para apoiar o produtor pelo trabalho de curadoria e manter as próximas atualizações do PDF com novos jogos.",
+    price: 2.99,
     buttonLabel: "Apoiar e Pegar o PDF",
     highlights: [
       "Milhares de jogos retrô portados para rodar no navegador",

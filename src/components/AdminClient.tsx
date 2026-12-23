@@ -283,7 +283,7 @@ export function AdminClient({
           "Milhares de Jogos Clássicos Direto no Navegador",
         subtitle: prev.gamesPack?.subtitle ?? "",
         supportNote: prev.gamesPack?.supportNote ?? "",
-        price: prev.gamesPack?.price ?? 4.99,
+        price: prev.gamesPack?.price ?? 2.99,
         buttonLabel: prev.gamesPack?.buttonLabel ?? "Apoiar e Pegar o PDF",
         highlights: prev.gamesPack?.highlights ?? [],
         fallbackPdfUrl: prev.gamesPack?.fallbackPdfUrl,
@@ -1234,7 +1234,7 @@ export function AdminClient({
                 type="number"
                 step="0.01"
                 min="1"
-                value={config.gamesPack?.price ?? 4.99}
+                value={config.gamesPack?.price ?? 2.99}
                 onChange={(e) =>
                   updateGamesPack({ price: Number(e.target.value) })
                 }
