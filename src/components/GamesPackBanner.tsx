@@ -55,13 +55,13 @@ export function GamesPackBanner({
           <div className="pointer-events-none absolute -bottom-10 -left-10 h-28 w-28 rounded-full bg-[#00A3FF]/18 blur-2xl" />
 
           {/* Linha superior: selo + tag de valor */}
-          <div className="relative flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FFD600]/35 bg-[#FFD600]/12 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-[#FFD600] uppercase">
-              <Sparkles className="h-3 w-3" />
+          <div className="relative flex items-start justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FFD600]/35 bg-[#FFD600]/12 px-2.5 py-1 text-[10px] font-bold leading-snug tracking-wider text-[#FFD600] uppercase">
+              <Sparkles className="h-3 w-3 shrink-0" />
               <span>{gamesPack.badge}</span>
             </span>
 
-            <span className="font-display rounded-lg border border-[#00A3FF]/35 bg-[#00A3FF]/12 px-2.5 py-0.5 text-xs font-bold text-[#38BDF8]">
+            <span className="font-display shrink-0 rounded-lg border border-[#00A3FF]/35 bg-[#00A3FF]/12 px-2.5 py-0.5 text-xs font-bold text-[#38BDF8]">
               {formattedPrice}
             </span>
           </div>

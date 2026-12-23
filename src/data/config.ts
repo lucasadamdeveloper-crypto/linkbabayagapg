@@ -196,7 +196,7 @@ export const siteConfig: SiteConfig = {
 
   gamesPack: {
     enabled: true,
-    badge: "Edição pra Fortalecer o Criador",
+    badge: "Edição PDF com links para apoiar o criador de conteúdo!",
     title: "Milhares de Jogos Clássicos Direto no Navegador",
     subtitle:
       "Todos os jogos nostálgicos antigos que foram portados para rodar direto no navegador, reunidos e organizados em um único PDF.",
