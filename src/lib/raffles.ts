@@ -3,7 +3,7 @@ import type { Pool } from "pg";
 import { getPool } from "@/lib/store";
 import { computeWinningIndex, fetchFederalLottery } from "@/lib/lottery";
 import { listPaidSupporters } from "@/lib/orders";
-import { getTierForAmount, type SupportTierId } from "@/lib/tiers";
+import { type SupportTierId } from "@/lib/tiers";
 
 export interface RaffleDrawItem {
   id: string;
@@ -119,7 +119,6 @@ export async function runAndSaveRaffleDraw(params: {
   const firstPrize = lottery.premios[0];
   const winnerIdx = computeWinningIndex(firstPrize, supportersAsc.length);
   const winner = supportersAsc[winnerIdx];
-  const tier = getTierForAmount(winner.amount);
 
   const id = crypto.randomUUID();
   const res = await pool.query<{ created_at: string }>(
@@ -139,8 +138,8 @@ export async function runAndSaveRaffleDraw(params: {
       JSON.stringify(lottery.premios),
       winner.ticketCode,
       winner.supporterName,
-      tier.id,
-      tier.name,
+      winner.tierId,
+      winner.tierName,
       supportersAsc.length,
     ]
   );
@@ -154,8 +153,8 @@ export async function runAndSaveRaffleDraw(params: {
     federalNumbers: lottery.premios,
     winnerTicketCode: winner.ticketCode,
     winnerName: winner.supporterName,
-    winnerTierId: tier.id,
-    winnerTierName: tier.name,
+    winnerTierId: winner.tierId,
+    winnerTierName: winner.tierName,
     participantsCount: supportersAsc.length,
     createdAt: res.rows[0].created_at,
   };

@@ -515,7 +515,7 @@ export function SupportPageClient({ config }: SupportPageClientProps) {
                         Selo {activeTier.name}
                       </span>
                     </div>
-                    <div className="mt-2.5 grid grid-cols-3 gap-1.5 sm:grid-cols-6">
+                    <div className="mt-2.5 grid grid-cols-3 gap-2">
                       {SUPPORT_TIERS.map((tier) => {
                         const isActive = activeTier.id === tier.id;
                         return (

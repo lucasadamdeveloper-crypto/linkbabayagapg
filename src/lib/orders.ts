@@ -1,7 +1,7 @@
 import type { Pool } from "pg";
 import { getPool } from "@/lib/store";
 import { fetchMercadoPagoPayment } from "@/lib/mercadopago";
-import { formatTicketCode } from "@/lib/tiers";
+import { formatTicketCode, getTierForAmount, type SupportTierId } from "@/lib/tiers";
 
 export interface SupportOrderRow {
   id: string;
@@ -254,7 +254,8 @@ export interface PublicSupporterItem {
   id: string;
   supporterName: string;
   message: string | null;
-  amount: number;
+  tierId: SupportTierId;
+  tierName: string;
   ticketNumber: number;
   ticketCode: string;
   paidAt: string;
@@ -288,12 +289,14 @@ export async function listPaidSupporters(
 
     return res.rows.map((r, idx) => {
       const amount = Number(r.amount);
+      const tier = getTierForAmount(amount);
       const fallbackNum = r.ticket_number ?? res.rows.length - idx;
       return {
         id: r.id,
         supporterName: r.supporter_name?.trim() || "Apoiador da Tropa",
         message: r.message,
-        amount,
+        tierId: tier.id,
+        tierName: tier.name,
         ticketNumber: fallbackNum,
         ticketCode: r.ticket_code || formatTicketCode(fallbackNum, amount),
         paidAt: r.paid_at || r.created_at,

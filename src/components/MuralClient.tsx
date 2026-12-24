@@ -5,20 +5,13 @@ import { motion, MotionConfig } from "framer-motion";
 import { ArrowLeft, HeartHandshake, Sparkles, Ticket, Trophy } from "lucide-react";
 import type { SiteConfig } from "@/data/config";
 import type { PublicSupporterItem } from "@/lib/orders";
-import { getTierForAmount } from "@/lib/tiers";
+import { SUPPORT_TIERS } from "@/lib/tiers";
 import { AmbientBackground } from "@/components/AmbientBackground";
 import { TierEmblem } from "@/components/TierEmblem";
 
 interface MuralClientProps {
   config: SiteConfig;
   supporters: PublicSupporterItem[];
-}
-
-function formatBRL(value: number): string {
-  return value.toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  });
 }
 
 function formatDate(iso: string): string {
@@ -119,7 +112,9 @@ export function MuralClient({ config, supporters }: MuralClientProps) {
             ) : (
               supporters.map((sup, idx) => {
                 const isFirst = idx === 0;
-                const tier = getTierForAmount(sup.amount);
+                const tier =
+                  SUPPORT_TIERS.find((t) => t.id === sup.tierId) ||
+                  SUPPORT_TIERS[0];
                 return (
                   <motion.div
                     key={sup.id}
@@ -146,9 +141,6 @@ export function MuralClient({ config, supporters }: MuralClientProps) {
                             className={`rounded-md border px-2 py-0.5 text-[11px] font-extrabold ${tier.badgeClasses}`}
                           >
                             {sup.ticketCode}
-                          </span>
-                          <span className="text-[11px] font-medium text-slate-400">
-                            • {formatBRL(sup.amount)}
                           </span>
                         </div>
 
