@@ -208,3 +208,47 @@ export async function listRecentOrders(limit = 20): Promise<
     return [];
   }
 }
+
+export interface PublicSupporterItem {
+  id: string;
+  supporterName: string;
+  message: string | null;
+  amount: number;
+  paidAt: string;
+}
+
+export async function listPaidSupporters(
+  limit = 60
+): Promise<PublicSupporterItem[]> {
+  const pool = getPool();
+  if (!pool) return [];
+
+  try {
+    await ensurePaymentTables();
+    const res = await pool.query<{
+      id: string;
+      supporter_name: string | null;
+      message: string | null;
+      amount: string;
+      paid_at: string | null;
+      created_at: string;
+    }>(
+      `SELECT id, supporter_name, message, amount, paid_at, created_at
+       FROM support_orders
+       WHERE status = 'paid'
+       ORDER BY COALESCE(paid_at, created_at) DESC
+       LIMIT $1`,
+      [limit]
+    );
+
+    return res.rows.map((r) => ({
+      id: r.id,
+      supporterName: r.supporter_name?.trim() || "Apoiador da Tropa",
+      message: r.message,
+      amount: Number(r.amount),
+      paidAt: r.paid_at || r.created_at,
+    }));
+  } catch {
+    return [];
+  }
+}

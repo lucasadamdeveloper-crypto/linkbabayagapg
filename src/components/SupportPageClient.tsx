@@ -16,6 +16,7 @@ import {
   RefreshCw,
   ShieldCheck,
   Sparkles,
+  Trophy,
   User,
 } from "lucide-react";
 import type { SiteConfig } from "@/data/config";
@@ -176,11 +177,12 @@ export function SupportPageClient({ config }: SupportPageClientProps) {
         <AmbientBackground />
 
         <main className="relative z-10 mx-auto w-full max-w-[560px] px-4 pt-8 pb-14 sm:px-6 sm:pt-12">
-          {/* Voltar */}
+          {/* Voltar + Ver Mural */}
           <motion.div
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35 }}
+            className="flex flex-wrap items-center justify-between gap-2"
           >
             <Link
               href="/"
@@ -188,6 +190,14 @@ export function SupportPageClient({ config }: SupportPageClientProps) {
             >
               <ArrowLeft className="h-3.5 w-3.5 text-[#00A3FF]" />
               <span>Voltar para {config.profile.name}</span>
+            </Link>
+
+            <Link
+              href="/mural"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#FFD600]/35 bg-[#FFD600]/10 px-3.5 py-1.5 text-xs font-semibold text-[#FFD600] backdrop-blur-md transition-colors hover:bg-[#FFD600] hover:text-[#050507]"
+            >
+              <Trophy className="h-3.5 w-3.5" />
+              <span>Ver Mural dos Apoiadores</span>
             </Link>
           </motion.div>
 
@@ -301,16 +311,17 @@ export function SupportPageClient({ config }: SupportPageClientProps) {
                     <strong className="text-[#FFD600]">
                       {formatBRL(paidData.amount)}
                     </strong>{" "}
-                    foi confirmado e ajuda diretamente nos sorteios, rifas e no
-                    crescimento da nossa comunidade!
+                    foi confirmado e seu <strong className="text-white">@</strong> já entrou para o{" "}
+                    <strong className="text-[#FFD600]">Mural dos Apoiadores</strong>!
                   </p>
 
                   <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
                     <Link
-                      href="/"
-                      className="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-[#00A3FF] to-[#FFD600] px-5 py-3 text-sm font-bold text-[#050507] transition-opacity hover:opacity-95"
+                      href="/mural"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#00A3FF] to-[#FFD600] px-5 py-3 text-sm font-bold text-[#050507] transition-opacity hover:opacity-95"
                     >
-                      Voltar para os Links
+                      <Trophy className="h-4 w-4" />
+                      <span>Ver Mural dos Apoiadores</span>
                     </Link>
                     <button
                       type="button"
@@ -474,20 +485,21 @@ export function SupportPageClient({ config }: SupportPageClientProps) {
                     </div>
                   </div>
 
-                  {/* Nome / @ e mensagem opcional */}
+                  {/* @ do usuário e recado opcional */}
                   <div className="mt-3.5 grid gap-3 sm:grid-cols-2">
                     <div>
                       <label
                         htmlFor="supporter-name"
                         className="mb-1.5 block text-xs font-medium text-slate-300"
                       >
-                        Seu nick / @ (opcional)
+                        Seu @ (para agradecer e entrar no mural)
                       </label>
                       <div className="relative">
-                        <User className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                        <User className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#00A3FF]" />
                         <input
                           id="supporter-name"
                           type="text"
+                          required
                           maxLength={60}
                           value={supporterName}
                           onChange={(e) => setSupporterName(e.target.value)}
@@ -502,7 +514,7 @@ export function SupportPageClient({ config }: SupportPageClientProps) {
                         htmlFor="supporter-message"
                         className="mb-1.5 block text-xs font-medium text-slate-300"
                       >
-                        Recado (opcional)
+                        Recado no mural (opcional)
                       </label>
                       <div className="relative">
                         <MessageSquareHeart className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -518,6 +530,12 @@ export function SupportPageClient({ config }: SupportPageClientProps) {
                       </div>
                     </div>
                   </div>
+
+                  <p className="mt-2.5 rounded-xl border border-[#FFD600]/20 bg-[#FFD600]/[0.06] px-3 py-2 text-[11px] leading-relaxed text-[#FFD600]/90">
+                    Seu <strong>@</strong> entra automaticamente para o{" "}
+                    <strong>Mural dos Apoiadores</strong> assim que o Pix cair,
+                    para eu saber quem ajudou e agradecer!
+                  </p>
 
                   {error && (
                     <p className="mt-3 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">

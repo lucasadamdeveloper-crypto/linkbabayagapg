@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion, type Variants } from "framer-motion";
-import { ArrowRight, HeartHandshake, Sparkles } from "lucide-react";
+import { ArrowRight, HeartHandshake, Sparkles, Trophy } from "lucide-react";
 import type { GamesPackConfig } from "@/data/config";
 
 interface GamesPackBannerProps {
@@ -87,6 +87,17 @@ export function GamesPackBanner({
           </div>
         </div>
       </MotionLink>
+
+      {/* Botão discreto para ver o Mural dos Apoiadores */}
+      <div className="mt-2.5 flex justify-center">
+        <Link
+          href="/mural"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[#FFD600]/25 bg-[#FFD600]/[0.07] px-3.5 py-1.5 text-xs font-medium text-[#FFD600] transition-colors hover:border-[#FFD600]/60 hover:bg-[#FFD600]/15"
+        >
+          <Trophy className="h-3.5 w-3.5" />
+          <span>Ver Mural dos Apoiadores</span>
+        </Link>
+      </div>
     </motion.section>
   );
 }

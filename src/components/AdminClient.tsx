@@ -455,6 +455,9 @@ export function AdminClient({
               </h2>
               <p className="text-xs text-slate-400">
                 Adicione, edite, reordene ou remova os botões da sua página.
+                Links em <strong>Jogos da Vez</strong> ou com{" "}
+                <strong>#jogos</strong> na tag exibem um pop-up de apoio antes
+                de abrir o destino.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
