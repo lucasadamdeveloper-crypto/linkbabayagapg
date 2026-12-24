@@ -8,20 +8,20 @@ import {
   Check,
   CheckCircle2,
   Copy,
-  Download,
-  Gamepad2,
+  Gift,
   HeartHandshake,
   Loader2,
-  Mail,
+  MessageSquareHeart,
   QrCode,
   RefreshCw,
   ShieldCheck,
   Sparkles,
+  User,
 } from "lucide-react";
 import type { SiteConfig } from "@/data/config";
 import { AmbientBackground } from "@/components/AmbientBackground";
 
-interface GamesPackClientProps {
+interface SupportPageClientProps {
   config: SiteConfig;
 }
 
@@ -30,8 +30,10 @@ interface ActivePixOrder {
   amount: number;
   qrCode: string;
   qrCodeBase64: string;
-  email: string;
+  supporterName?: string;
 }
+
+const PRESET_AMOUNTS = [2, 5, 10, 20, 50];
 
 function formatBRL(value: number): string {
   return value.toLocaleString("pt-BR", {
@@ -40,19 +42,27 @@ function formatBRL(value: number): string {
   });
 }
 
-export function GamesPackClient({ config }: GamesPackClientProps) {
+export function SupportPageClient({ config }: SupportPageClientProps) {
   const pack = config.gamesPack!;
-  const [email, setEmail] = useState("");
+  const [amountInput, setAmountInput] = useState(
+    String(pack.price || 5).replace(".", ",")
+  );
+  const [supporterName, setSupporterName] = useState("");
+  const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [copiedPix, setCopiedPix] = useState(false);
 
   const [pixOrder, setPixOrder] = useState<ActivePixOrder | null>(null);
   const [paidData, setPaidData] = useState<{
-    downloadUrl: string;
-    emailSent: boolean;
+    amount: number;
+    supporterName?: string | null;
   } | null>(null);
   const [checkingNow, setCheckingNow] = useState(false);
+
+  const parsedAmount = Number(amountInput.replace(",", "."));
+  const isValidAmount =
+    Number.isFinite(parsedAmount) && parsedAmount >= 1 && parsedAmount <= 10000;
 
   const checkOrderStatus = async (orderId: string, manual = false) => {
     if (manual) setCheckingNow(true);
@@ -64,14 +74,14 @@ export function GamesPackClient({ config }: GamesPackClientProps) {
       if (!res.ok) return;
       const data = (await res.json()) as {
         status?: string;
-        downloadUrl?: string | null;
-        emailSent?: boolean;
+        amount?: number;
+        supporterName?: string | null;
       };
 
-      if (data.status === "paid" && data.downloadUrl) {
+      if (data.status === "paid") {
         setPaidData({
-          downloadUrl: data.downloadUrl,
-          emailSent: Boolean(data.emailSent),
+          amount: data.amount ?? parsedAmount,
+          supporterName: data.supporterName,
         });
       }
     } catch {
@@ -91,15 +101,30 @@ export function GamesPackClient({ config }: GamesPackClientProps) {
     return () => clearInterval(interval);
   }, [pixOrder, paidData]);
 
+  const handleSelectPreset = (val: number) => {
+    setAmountInput(val.toFixed(2).replace(".", ","));
+    setError("");
+  };
+
   const handleCreatePix = async (e: FormEvent) => {
     e.preventDefault();
     setError("");
+
+    if (!isValidAmount) {
+      setError("Digite um valor válido a partir de R$ 1,00.");
+      return;
+    }
+
     setLoading(true);
     try {
       const res = await fetch("/api/pix/create", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({
+          amount: parsedAmount,
+          supporterName,
+          message,
+        }),
       });
       const data = (await res.json()) as {
         orderId?: string;
@@ -116,10 +141,10 @@ export function GamesPackClient({ config }: GamesPackClientProps) {
 
       setPixOrder({
         orderId: data.orderId,
-        amount: data.amount ?? pack.price,
+        amount: data.amount ?? parsedAmount,
         qrCode: data.qrCode,
         qrCodeBase64: data.qrCodeBase64,
-        email: email.trim(),
+        supporterName: supporterName.trim() || undefined,
       });
     } catch {
       setError("Erro de conexão ao gerar o Pix. Tente novamente.");
@@ -166,7 +191,7 @@ export function GamesPackClient({ config }: GamesPackClientProps) {
             </Link>
           </motion.div>
 
-          {/* Cabeçalho Nostálgico */}
+          {/* Cabeçalho */}
           <motion.section
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -174,7 +199,7 @@ export function GamesPackClient({ config }: GamesPackClientProps) {
             className="mt-6 text-center"
           >
             <div className="inline-flex items-center gap-1.5 rounded-full border border-[#FFD600]/40 bg-[#FFD600]/10 px-3.5 py-1 text-[11px] font-bold tracking-wider text-[#FFD600] uppercase shadow-[0_0_20px_rgba(255,214,0,0.16)]">
-              <Sparkles className="h-3.5 w-3.5" />
+              <Sparkles className="h-3.5 w-3.5 shrink-0" />
               <span>{pack.badge}</span>
             </div>
 
@@ -182,10 +207,10 @@ export function GamesPackClient({ config }: GamesPackClientProps) {
               <img
                 src={config.profile.avatarUrl}
                 alt={config.profile.name}
-                className="h-6 w-6 rounded-full border border-[#00A3FF]/60 object-cover"
+                className="h-7 w-7 rounded-full border border-[#00A3FF]/60 object-cover"
               />
               <span>
-                Por <strong className="text-white">{config.profile.name}</strong>
+                Canal <strong className="text-white">{config.profile.name}</strong>
               </span>
             </div>
 
@@ -198,7 +223,7 @@ export function GamesPackClient({ config }: GamesPackClientProps) {
             </p>
           </motion.section>
 
-          {/* Nota Transparente de Apoio ao Criador */}
+          {/* Propósito comunitário: sorteios, rifas e ajuda a jogadores */}
           <motion.section
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -211,14 +236,14 @@ export function GamesPackClient({ config }: GamesPackClientProps) {
               </div>
               <div className="text-xs leading-relaxed text-slate-300 sm:text-[13px]">
                 <p className="font-semibold text-white">
-                  Apoie o produtor para manter o projeto vivo
+                  Para onde vai o seu apoio
                 </p>
                 <p className="mt-1">{pack.supportNote}</p>
               </div>
             </div>
           </motion.section>
 
-          {/* O que você recebe */}
+          {/* Benefícios para a comunidade */}
           <motion.section
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -226,8 +251,8 @@ export function GamesPackClient({ config }: GamesPackClientProps) {
             className="mt-4 rounded-2xl border border-white/[0.09] bg-[#0B0D14]/75 p-4 backdrop-blur-xl sm:p-5"
           >
             <div className="mb-3 flex items-center gap-2 text-xs font-bold tracking-wider text-slate-300 uppercase">
-              <Gamepad2 className="h-4 w-4 text-[#FFD600]" />
-              <span>O que está incluso no PDF</span>
+              <Gift className="h-4 w-4 text-[#FFD600]" />
+              <span>Fortalecendo a tropa juntos</span>
             </div>
             <ul className="space-y-2.5">
               {pack.highlights.map((item, idx) => (
@@ -242,7 +267,7 @@ export function GamesPackClient({ config }: GamesPackClientProps) {
             </ul>
           </motion.section>
 
-          {/* Card de Apoio + Pix Dinâmico */}
+          {/* Card de Apoio Pix (Qualquer Valor) */}
           <motion.section
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
@@ -260,36 +285,41 @@ export function GamesPackClient({ config }: GamesPackClientProps) {
                   breve!
                 </div>
               ) : paidData ? (
-                /* ESTADO 3: PAGAMENTO APROVADO */
-                <div className="text-center">
-                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-400/40 bg-emerald-500/15 text-emerald-400">
-                    <CheckCircle2 className="h-8 w-8" />
+                /* ESTADO 3: APOIO CONFIRMADO */
+                <div className="py-2 text-center">
+                  <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-emerald-400/40 bg-emerald-500/15 text-emerald-400 shadow-[0_0_24px_rgba(16,185,129,0.25)]">
+                    <CheckCircle2 className="h-9 w-9" />
                   </div>
 
                   <h2 className="font-display mt-4 text-xl font-bold text-white">
-                    Apoio confirmado! Valeu demais!
+                    Apoio confirmado! Valeu demais, lenda!
                   </h2>
-                  <p className="mt-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
-                    {paidData.emailSent
-                      ? `Seu acesso está liberado abaixo e também enviamos uma cópia para ${pixOrder?.email}.`
-                      : "Seu Pix foi confirmado na hora! Clique no botão abaixo para baixar o PDF."}
+                  <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                    {paidData.supporterName
+                      ? `${paidData.supporterName}, seu apoio de `
+                      : "Seu apoio de "}
+                    <strong className="text-[#FFD600]">
+                      {formatBRL(paidData.amount)}
+                    </strong>{" "}
+                    foi confirmado e ajuda diretamente nos sorteios, rifas e no
+                    crescimento da nossa comunidade!
                   </p>
 
-                  <a
-                    href={paidData.downloadUrl}
-                    className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00A3FF] to-[#FFD600] px-5 py-3.5 text-sm font-bold text-[#050507] shadow-[0_0_24px_rgba(0,163,255,0.3)] transition-transform hover:scale-[1.01] active:scale-[0.99]"
-                  >
-                    <Download className="h-4 w-4" />
-                    <span>Baixar PDF Agora</span>
-                  </a>
-
-                  <button
-                    type="button"
-                    onClick={handleReset}
-                    className="mt-4 text-xs text-slate-400 underline-offset-4 hover:text-white hover:underline"
-                  >
-                    Fazer outro apoio
-                  </button>
+                  <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
+                    <Link
+                      href="/"
+                      className="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-[#00A3FF] to-[#FFD600] px-5 py-3 text-sm font-bold text-[#050507] transition-opacity hover:opacity-95"
+                    >
+                      Voltar para os Links
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={handleReset}
+                      className="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] px-5 py-3 text-sm font-medium text-slate-200 hover:border-[#00A3FF]/50 hover:text-white"
+                    >
+                      Fazer outro apoio
+                    </button>
+                  </div>
                 </div>
               ) : pixOrder ? (
                 /* ESTADO 2: QR CODE PIX DINÂMICO NA TELA */
@@ -350,7 +380,7 @@ export function GamesPackClient({ config }: GamesPackClientProps) {
                   <div className="mt-4 flex w-full items-center justify-between gap-2 rounded-xl border border-[#00A3FF]/25 bg-[#00A3FF]/10 px-3.5 py-2.5 text-xs text-[#38BDF8]">
                     <span className="inline-flex items-center gap-2">
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      <span>Aguardando pagamento... libera na hora!</span>
+                      <span>Aguardando confirmação do Pix...</span>
                     </span>
                     <button
                       type="button"
@@ -367,29 +397,24 @@ export function GamesPackClient({ config }: GamesPackClientProps) {
                     </button>
                   </div>
 
-                  <p className="mt-3 text-[11px] text-slate-400">
-                    Cópia será enviada para:{" "}
-                    <strong className="text-slate-200">{pixOrder.email}</strong>
-                  </p>
-
                   <button
                     type="button"
                     onClick={handleReset}
                     className="mt-3 text-xs text-slate-500 underline-offset-4 hover:text-slate-300 hover:underline"
                   >
-                    Trocar e-mail ou gerar outro Pix
+                    Mudar valor ou gerar outro Pix
                   </button>
                 </div>
               ) : (
-                /* ESTADO 1: FORMULÁRIO INICIAL (1 CAMPO DE E-MAIL) */
+                /* ESTADO 1: ESCOLHA QUALQUER VALOR + MENSAGEM OPCIONAL */
                 <form onSubmit={handleCreatePix}>
-                  <div className="flex items-baseline justify-between gap-3 border-b border-white/10 pb-4">
+                  <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-3.5">
                     <div>
                       <span className="text-xs font-medium text-slate-400">
-                        Apoio único simbólico
+                        Escolha qualquer valor
                       </span>
-                      <div className="font-display text-3xl font-bold text-white">
-                        {formatBRL(pack.price)}
+                      <div className="font-display text-lg font-bold text-white">
+                        Apoie com Pix
                       </div>
                     </div>
                     <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
@@ -398,24 +423,99 @@ export function GamesPackClient({ config }: GamesPackClientProps) {
                     </span>
                   </div>
 
+                  {/* Atalhos de valores rápidos */}
                   <div className="mt-4">
+                    <span className="mb-2 block text-xs font-medium text-slate-300">
+                      Valores rápidos
+                    </span>
+                    <div className="grid grid-cols-5 gap-2">
+                      {PRESET_AMOUNTS.map((val) => {
+                        const isSelected = Math.abs(parsedAmount - val) < 0.01;
+                        return (
+                          <button
+                            key={val}
+                            type="button"
+                            onClick={() => handleSelectPreset(val)}
+                            className={`rounded-xl border py-2 text-xs font-bold transition-all ${
+                              isSelected
+                                ? "border-[#FFD600] bg-[#FFD600] text-[#050507] shadow-[0_0_14px_rgba(255,214,0,0.3)]"
+                                : "border-white/15 bg-[#050507] text-slate-200 hover:border-[#00A3FF]/60 hover:text-white"
+                            }`}
+                          >
+                            R$ {val}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Input livre de qualquer valor */}
+                  <div className="mt-3.5">
                     <label
-                      htmlFor="support-email"
+                      htmlFor="support-amount"
                       className="mb-1.5 block text-xs font-medium text-slate-300"
                     >
-                      Seu e-mail (para enviar o PDF de backup)
+                      Ou digite qualquer valor (mínimo R$ 1,00)
                     </label>
                     <div className="relative">
-                      <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                      <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-sm font-bold text-[#FFD600]">
+                        R$
+                      </span>
                       <input
-                        id="support-email"
-                        type="email"
+                        id="support-amount"
+                        type="text"
+                        inputMode="decimal"
                         required
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="seuemail@gmail.com"
-                        className="w-full rounded-xl border border-white/15 bg-[#050507] py-3 pr-3.5 pl-10 text-sm text-white outline-none transition-colors focus:border-[#00A3FF]"
+                        value={amountInput}
+                        onChange={(e) => setAmountInput(e.target.value)}
+                        placeholder="5,00"
+                        className="font-display w-full rounded-xl border border-white/15 bg-[#050507] py-3 pr-3.5 pl-10 text-base font-bold text-white outline-none transition-colors focus:border-[#FFD600]"
                       />
+                    </div>
+                  </div>
+
+                  {/* Nome / @ e mensagem opcional */}
+                  <div className="mt-3.5 grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label
+                        htmlFor="supporter-name"
+                        className="mb-1.5 block text-xs font-medium text-slate-300"
+                      >
+                        Seu nick / @ (opcional)
+                      </label>
+                      <div className="relative">
+                        <User className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                        <input
+                          id="supporter-name"
+                          type="text"
+                          maxLength={60}
+                          value={supporterName}
+                          onChange={(e) => setSupporterName(e.target.value)}
+                          placeholder="@seunick"
+                          className="w-full rounded-xl border border-white/15 bg-[#050507] py-2.5 pr-3 pl-9 text-xs text-white outline-none transition-colors focus:border-[#00A3FF]"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="supporter-message"
+                        className="mb-1.5 block text-xs font-medium text-slate-300"
+                      >
+                        Recado (opcional)
+                      </label>
+                      <div className="relative">
+                        <MessageSquareHeart className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                        <input
+                          id="supporter-message"
+                          type="text"
+                          maxLength={140}
+                          value={message}
+                          onChange={(e) => setMessage(e.target.value)}
+                          placeholder="Tamo junto tropa!"
+                          className="w-full rounded-xl border border-white/15 bg-[#050507] py-2.5 pr-3 pl-9 text-xs text-white outline-none transition-colors focus:border-[#00A3FF]"
+                        />
+                      </div>
                     </div>
                   </div>
 
@@ -439,15 +539,16 @@ export function GamesPackClient({ config }: GamesPackClientProps) {
                       <>
                         <QrCode className="h-4 w-4" />
                         <span>
-                          {pack.buttonLabel} ({formatBRL(pack.price)})
+                          {pack.buttonLabel}
+                          {isValidAmount ? ` (${formatBRL(parsedAmount)})` : ""}
                         </span>
                       </>
                     )}
                   </button>
 
                   <p className="mt-3 text-center text-[11px] text-slate-500">
-                    Pagamento via Pix (Mercado Pago). Assim que aprovar, o
-                    download abre aqui na tela e chega no seu e-mail.
+                    Pix dinâmico direto via Mercado Pago. Qualquer valor fortalece
+                    o canal e a comunidade!
                   </p>
                 </form>
               )}

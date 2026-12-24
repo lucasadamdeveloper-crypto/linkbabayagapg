@@ -176,9 +176,6 @@ export function sanitizeSiteConfig(input: Partial<SiteConfig>): SiteConfig {
               .filter(Boolean)
               .slice(0, 8)
           : defaultGamesPack.highlights,
-      fallbackPdfUrl: input.gamesPack?.fallbackPdfUrl?.trim()
-        ? normalizeUrl(input.gamesPack.fallbackPdfUrl)
-        : undefined,
     },
     footer: {
       copyrightName:

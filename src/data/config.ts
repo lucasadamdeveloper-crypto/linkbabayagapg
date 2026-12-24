@@ -80,7 +80,6 @@ export interface GamesPackConfig {
   price: number;
   buttonLabel: string;
   highlights: string[];
-  fallbackPdfUrl?: string;
 }
 
 export interface SiteConfig {
@@ -213,19 +212,19 @@ export const siteConfig: SiteConfig = {
 
   gamesPack: {
     enabled: true,
-    badge: "Edição PDF com links para apoiar o criador de conteúdo!",
-    title: "Milhares de Jogos Clássicos Direto no Navegador",
+    badge: "Apoie o Babayaga",
+    title: "Fortaleça o Babayaga e a Comunidade",
     subtitle:
-      "Todos os jogos nostálgicos antigos que foram portados para rodar direto no navegador, reunidos e organizados em um único PDF.",
+      "Qualquer valor via Pix ajuda a manter sorteios, rifas, apoio a jogadores que não têm condição e o crescimento da nossa comunidade.",
     supportNote:
-      "Esse valor simbólico de R$ 2,99 não é para ficar rico — serve apenas para apoiar o produtor pelo trabalho de curadoria e manter as próximas atualizações do PDF com novos jogos.",
-    price: 2.99,
-    buttonLabel: "Apoiar e Pegar o PDF",
+      "Todo apoio é 100% voluntário e vai direto para fortalecer o canal, realizar sorteios e rifas para a tropa e ajudar jogadores da comunidade que precisam.",
+    price: 5,
+    buttonLabel: "Apoiar com Pix",
     highlights: [
-      "Milhares de jogos retrô portados para rodar no navegador",
-      "Organizado em um PDF prático para PC e celular",
-      "Liberação imediata na tela após o Pix + cópia no e-mail",
-      "Apoio direto para manter o canal e novas atualizações",
+      "Sorteios e rifas exclusivas para a comunidade",
+      "Ajuda direta para jogadores que não têm condição",
+      "Manutenção e crescimento do canal e das lives",
+      "Qualquer valor faz diferença — 100% voluntário",
     ],
   },
 

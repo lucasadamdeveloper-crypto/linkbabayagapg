@@ -1,37 +1,26 @@
-import crypto from "crypto";
 import type { Pool } from "pg";
-import { getPool, getSiteConfig } from "@/lib/store";
+import { getPool } from "@/lib/store";
 import { fetchMercadoPagoPayment } from "@/lib/mercadopago";
-import { sendPdfDeliveryEmail } from "@/lib/email";
 
 export interface SupportOrderRow {
   id: string;
   email: string;
+  supporter_name: string | null;
+  message: string | null;
   amount: string;
   status: string;
   mp_payment_id: string | null;
   qr_code: string | null;
   qr_code_base64: string | null;
-  download_token: string | null;
-  token_expires_at: string | null;
-  download_count: number;
-  email_sent_at: string | null;
   created_at: string;
   paid_at: string | null;
-}
-
-export interface PdfMetadata {
-  exists: boolean;
-  filename?: string;
-  sizeBytes?: number;
-  updatedAt?: string;
 }
 
 function requirePool(): Pool {
   const pool = getPool();
   if (!pool) {
     throw new Error(
-      "DATABASE_URL não configurada. O pagamento Pix e a entrega exigem o banco PostgreSQL."
+      "DATABASE_URL não configurada. O Pix dinâmico exige o banco PostgreSQL."
     );
   }
   return pool;
@@ -44,6 +33,8 @@ export async function ensurePaymentTables(): Promise<Pool> {
     CREATE TABLE IF NOT EXISTS support_orders (
       id UUID PRIMARY KEY,
       email TEXT NOT NULL,
+      supporter_name TEXT,
+      message TEXT,
       amount NUMERIC(10, 2) NOT NULL,
       status TEXT NOT NULL DEFAULT 'pending',
       mp_payment_id TEXT UNIQUE,
@@ -58,15 +49,11 @@ export async function ensurePaymentTables(): Promise<Pool> {
     );
   `);
 
+  // Migração segura caso a tabela já exista sem supporter_name / message
   await pool.query(`
-    CREATE TABLE IF NOT EXISTS product_files (
-      id TEXT PRIMARY KEY,
-      filename TEXT NOT NULL,
-      mime_type TEXT NOT NULL DEFAULT 'application/pdf',
-      size_bytes INTEGER NOT NULL,
-      data BYTEA NOT NULL,
-      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
+    ALTER TABLE support_orders
+    ADD COLUMN IF NOT EXISTS supporter_name TEXT,
+    ADD COLUMN IF NOT EXISTS message TEXT;
   `);
 
   return pool;
@@ -75,13 +62,21 @@ export async function ensurePaymentTables(): Promise<Pool> {
 export async function createOrderRecord(params: {
   id: string;
   email: string;
+  supporterName?: string;
+  message?: string;
   amount: number;
 }): Promise<void> {
   const pool = await ensurePaymentTables();
   await pool.query(
-    `INSERT INTO support_orders (id, email, amount, status)
-     VALUES ($1, $2, $3, 'pending')`,
-    [params.id, params.email, params.amount]
+    `INSERT INTO support_orders (id, email, supporter_name, message, amount, status)
+     VALUES ($1, $2, $3, $4, $5, 'pending')`,
+    [
+      params.id,
+      params.email,
+      params.supporterName || null,
+      params.message || null,
+      params.amount,
+    ]
   );
 }
 
@@ -125,15 +120,12 @@ export async function getOrderByMpPaymentId(
 }
 
 /**
- * Verifica o pagamento diretamente na API do Mercado Pago e, se aprovado,
- * libera o token de download de forma atômica e dispara o e-mail uma única vez.
+ * Confirma o pagamento diretamente na API oficial do Mercado Pago e atualiza o status no banco.
  */
-export async function verifyAndFulfillOrder(params: {
-  order: SupportOrderRow;
-  siteOrigin: string;
-}): Promise<SupportOrderRow> {
-  const { order, siteOrigin } = params;
-  if (order.status === "paid" && order.download_token) {
+export async function verifyAndConfirmOrder(
+  order: SupportOrderRow
+): Promise<SupportOrderRow> {
+  if (order.status === "paid") {
     return order;
   }
   if (!order.mp_payment_id) {
@@ -156,173 +148,26 @@ export async function verifyAndFulfillOrder(params: {
   }
 
   const pool = await ensurePaymentTables();
-  const downloadToken = crypto.randomBytes(32).toString("hex");
-  const expiresAt = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
-
-  // Atualização atômica: apenas a primeira chamada que mudar de pending -> paid envia o e-mail
   const updateRes = await pool.query<SupportOrderRow>(
     `UPDATE support_orders
      SET status = 'paid',
-         download_token = COALESCE(download_token, $2),
-         token_expires_at = COALESCE(token_expires_at, $3::timestamptz),
          paid_at = COALESCE(paid_at, NOW())
      WHERE id = $1 AND status <> 'paid'
      RETURNING *`,
-    [order.id, downloadToken, expiresAt]
+    [order.id]
   );
 
-  const paidOrder = updateRes.rows[0] ?? (await getOrderById(order.id));
-  if (!paidOrder) return order;
-
-  // Apenas quem acabou de transicionar para 'paid' dispara o e-mail
-  if (updateRes.rows[0] && paidOrder.download_token) {
-    try {
-      const siteConfig = await getSiteConfig();
-      const downloadUrl = `${siteOrigin}/api/download?token=${paidOrder.download_token}`;
-      const mailResult = await sendPdfDeliveryEmail({
-        toEmail: paidOrder.email,
-        creatorName: siteConfig.profile.name,
-        packTitle:
-          siteConfig.gamesPack?.title ||
-          "Pacote de Jogos Clássicos no Navegador",
-        downloadUrl,
-      });
-
-      if (mailResult.sent) {
-        await pool.query(
-          `UPDATE support_orders SET email_sent_at = NOW() WHERE id = $1`,
-          [paidOrder.id]
-        );
-        paidOrder.email_sent_at = new Date().toISOString();
-      }
-    } catch (err) {
-      console.error("Erro no disparo pós-pagamento:", err);
-    }
-  }
-
-  return paidOrder;
-}
-
-export async function savePdfFile(params: {
-  filename: string;
-  buffer: Buffer;
-}): Promise<PdfMetadata> {
-  const pool = await ensurePaymentTables();
-  const safeName =
-    params.filename.replace(/[^a-zA-Z0-9._-]/g, "_") || "jogos-navegador.pdf";
-
-  const res = await pool.query<{
-    filename: string;
-    size_bytes: number;
-    updated_at: string;
-  }>(
-    `INSERT INTO product_files (id, filename, mime_type, size_bytes, data, updated_at)
-     VALUES ('games-pack', $1, 'application/pdf', $2, $3, NOW())
-     ON CONFLICT (id)
-     DO UPDATE SET filename = EXCLUDED.filename,
-                   size_bytes = EXCLUDED.size_bytes,
-                   data = EXCLUDED.data,
-                   updated_at = NOW()
-     RETURNING filename, size_bytes, updated_at`,
-    [safeName, params.buffer.length, params.buffer]
-  );
-
-  return {
-    exists: true,
-    filename: res.rows[0].filename,
-    sizeBytes: res.rows[0].size_bytes,
-    updatedAt: res.rows[0].updated_at,
-  };
-}
-
-export async function getPdfMetadata(): Promise<PdfMetadata> {
-  const pool = getPool();
-  if (!pool) return { exists: false };
-
-  try {
-    await ensurePaymentTables();
-    const res = await pool.query<{
-      filename: string;
-      size_bytes: number;
-      updated_at: string;
-    }>(
-      `SELECT filename, size_bytes, updated_at FROM product_files WHERE id = 'games-pack' LIMIT 1`
-    );
-
-    if (res.rows.length === 0) return { exists: false };
-    return {
-      exists: true,
-      filename: res.rows[0].filename,
-      sizeBytes: res.rows[0].size_bytes,
-      updatedAt: res.rows[0].updated_at,
-    };
-  } catch {
-    return { exists: false };
-  }
-}
-
-export async function getPdfFileBinary(): Promise<{
-  filename: string;
-  data: Buffer;
-} | null> {
-  const pool = await ensurePaymentTables();
-  const res = await pool.query<{ filename: string; data: Buffer }>(
-    `SELECT filename, data FROM product_files WHERE id = 'games-pack' LIMIT 1`
-  );
-  return res.rows[0] ?? null;
-}
-
-export async function consumeDownloadToken(token: string): Promise<{
-  valid: boolean;
-  reason?: string;
-}> {
-  const pool = await ensurePaymentTables();
-  const res = await pool.query<{
-    id: string;
-    status: string;
-    token_expires_at: string | null;
-    download_count: number;
-  }>(
-    `SELECT id, status, token_expires_at, download_count
-     FROM support_orders
-     WHERE download_token = $1
-     LIMIT 1`,
-    [token]
-  );
-
-  const row = res.rows[0];
-  if (!row || row.status !== "paid") {
-    return { valid: false, reason: "Token inválido ou pagamento não confirmado." };
-  }
-  if (row.token_expires_at && new Date(row.token_expires_at).getTime() < Date.now()) {
-    return {
-      valid: false,
-      reason: "Este link de download expirou (validade de 48h).",
-    };
-  }
-  if (row.download_count >= 25) {
-    return {
-      valid: false,
-      reason: "Limite de downloads atingido para este link.",
-    };
-  }
-
-  await pool.query(
-    `UPDATE support_orders SET download_count = download_count + 1 WHERE id = $1`,
-    [row.id]
-  );
-
-  return { valid: true };
+  return updateRes.rows[0] ?? (await getOrderById(order.id)) ?? order;
 }
 
 export async function listRecentOrders(limit = 20): Promise<
   Array<{
     id: string;
+    supporterName: string | null;
+    message: string | null;
     email: string;
     amount: number;
     status: string;
-    emailSent: boolean;
-    downloadCount: number;
     createdAt: string;
     paidAt: string | null;
   }>
@@ -334,15 +179,15 @@ export async function listRecentOrders(limit = 20): Promise<
     await ensurePaymentTables();
     const res = await pool.query<{
       id: string;
+      supporter_name: string | null;
+      message: string | null;
       email: string;
       amount: string;
       status: string;
-      email_sent_at: string | null;
-      download_count: number;
       created_at: string;
       paid_at: string | null;
     }>(
-      `SELECT id, email, amount, status, email_sent_at, download_count, created_at, paid_at
+      `SELECT id, supporter_name, message, email, amount, status, created_at, paid_at
        FROM support_orders
        ORDER BY created_at DESC
        LIMIT $1`,
@@ -351,11 +196,11 @@ export async function listRecentOrders(limit = 20): Promise<
 
     return res.rows.map((r) => ({
       id: r.id,
+      supporterName: r.supporter_name,
+      message: r.message,
       email: r.email,
       amount: Number(r.amount),
       status: r.status,
-      emailSent: Boolean(r.email_sent_at),
-      downloadCount: r.download_count,
       createdAt: r.created_at,
       paidAt: r.paid_at,
     }));
