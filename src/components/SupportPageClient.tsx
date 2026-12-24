@@ -505,8 +505,9 @@ export function SupportPageClient({ config }: SupportPageClientProps) {
                   {/* Preview do Selo para Instagram de acordo com o valor */}
                   <div className="mt-3.5 rounded-xl border border-white/10 bg-[#050507]/80 p-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[11px] font-medium text-slate-400">
-                        Selo para postar no Instagram:
+                      <span className="text-[11px] font-medium text-slate-300">
+                        Você pode ganhar esses selos aqui, de acordo com a sua
+                        contribuição:
                       </span>
                       <span
                         className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase ${activeTier.badgeClasses}`}
@@ -519,24 +520,19 @@ export function SupportPageClient({ config }: SupportPageClientProps) {
                       {SUPPORT_TIERS.map((tier) => {
                         const isActive = activeTier.id === tier.id;
                         return (
-                          <button
+                          <div
                             key={tier.id}
-                            type="button"
-                            onClick={() => handleSelectPreset(tier.minAmount)}
-                            className={`flex flex-col items-center rounded-lg border px-1.5 py-1.5 text-center transition-all ${
+                            className={`flex flex-col items-center rounded-lg border px-1.5 py-2 text-center transition-all ${
                               isActive
                                 ? `${tier.badgeClasses} scale-[1.03] shadow-sm`
-                                : "border-white/10 bg-white/[0.02] text-slate-400 hover:border-white/25 hover:text-slate-200"
+                                : "border-white/10 bg-white/[0.02] text-slate-400"
                             }`}
                           >
                             <TierEmblem tierId={tier.id} className="mb-1 h-5 w-5" />
                             <div className="text-[10px] font-bold uppercase">
                               {tier.tierNumber}# {tier.name}
                             </div>
-                            <div className="text-[9px] opacity-80">
-                              R$ {tier.minAmount}+
-                            </div>
-                          </button>
+                          </div>
                         );
                       })}
                     </div>
