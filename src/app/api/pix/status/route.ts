@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getOrderById, verifyAndConfirmOrder } from "@/lib/orders";
-import { formatTicketCode } from "@/lib/tiers";
+import { formatTicketCode, getCurrentPeriodMonth } from "@/lib/tiers";
 
 export async function GET(request: Request) {
   try {
@@ -34,6 +34,7 @@ export async function GET(request: Request) {
       status: updatedOrder.status,
       amount,
       supporterName: updatedOrder.supporter_name,
+      periodMonth: updatedOrder.period_month || getCurrentPeriodMonth(),
       ticketNumber: updatedOrder.ticket_number,
       ticketCode,
     });

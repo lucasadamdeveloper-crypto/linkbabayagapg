@@ -2,13 +2,18 @@ import crypto from "crypto";
 import type { Pool } from "pg";
 import { getPool } from "@/lib/store";
 import { computeWinningIndex, fetchFederalLottery } from "@/lib/lottery";
-import { listPaidSupporters } from "@/lib/orders";
-import { type SupportTierId } from "@/lib/tiers";
+import { listMonthlyTickets } from "@/lib/orders";
+import {
+  formatPeriodMonthLabel,
+  getCurrentPeriodMonth,
+  type SupportTierId,
+} from "@/lib/tiers";
 
 export interface RaffleDrawItem {
   id: string;
   title: string;
   prize: string;
+  periodMonth: string;
   concurso: number;
   concursoDate: string;
   federalNumbers: string[];
@@ -35,6 +40,7 @@ export async function ensureRaffleTable(): Promise<Pool> {
       id UUID PRIMARY KEY,
       title TEXT NOT NULL,
       prize TEXT NOT NULL,
+      period_month TEXT,
       concurso INTEGER NOT NULL,
       concurso_date TEXT,
       federal_numbers JSONB NOT NULL DEFAULT '[]'::jsonb,
@@ -45,6 +51,10 @@ export async function ensureRaffleTable(): Promise<Pool> {
       participants_count INTEGER NOT NULL DEFAULT 0,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+  `);
+  await pool.query(`
+    ALTER TABLE raffle_draws
+    ADD COLUMN IF NOT EXISTS period_month TEXT;
   `);
   return pool;
 }
@@ -59,6 +69,7 @@ export async function listRaffleDraws(limit = 30): Promise<RaffleDrawItem[]> {
       id: string;
       title: string;
       prize: string;
+      period_month: string | null;
       concurso: number;
       concurso_date: string | null;
       federal_numbers: string[];
@@ -77,6 +88,7 @@ export async function listRaffleDraws(limit = 30): Promise<RaffleDrawItem[]> {
       id: r.id,
       title: r.title,
       prize: r.prize,
+      periodMonth: r.period_month || getCurrentPeriodMonth(),
       concurso: r.concurso,
       concursoDate: r.concurso_date || "",
       federalNumbers: Array.isArray(r.federal_numbers) ? r.federal_numbers : [],
@@ -95,17 +107,16 @@ export async function listRaffleDraws(limit = 30): Promise<RaffleDrawItem[]> {
 export async function runAndSaveRaffleDraw(params: {
   title: string;
   prize: string;
+  periodMonth?: string;
   concurso?: number;
 }): Promise<RaffleDrawItem> {
   const pool = await ensureRaffleTable();
+  const targetMonth = params.periodMonth?.trim() || getCurrentPeriodMonth();
 
-  const supportersAsc = (await listPaidSupporters(500)).sort(
-    (a, b) => a.ticketNumber - b.ticketNumber
-  );
-
-  if (supportersAsc.length === 0) {
+  const monthlyTickets = await listMonthlyTickets(targetMonth);
+  if (monthlyTickets.length === 0) {
     throw new Error(
-      "Ainda não há apoiadores confirmados no Mural para realizar o sorteio."
+      `Ainda não há apoiadores confirmados em ${formatPeriodMonthLabel(targetMonth)} para realizar o sorteio.`
     );
   }
 
@@ -117,22 +128,23 @@ export async function runAndSaveRaffleDraw(params: {
   }
 
   const firstPrize = lottery.premios[0];
-  const winnerIdx = computeWinningIndex(firstPrize, supportersAsc.length);
-  const winner = supportersAsc[winnerIdx];
+  const winnerIdx = computeWinningIndex(firstPrize, monthlyTickets.length);
+  const winner = monthlyTickets[winnerIdx];
 
   const id = crypto.randomUUID();
   const res = await pool.query<{ created_at: string }>(
     `INSERT INTO raffle_draws (
-       id, title, prize, concurso, concurso_date, federal_numbers,
+       id, title, prize, period_month, concurso, concurso_date, federal_numbers,
        winner_ticket_code, winner_name, winner_tier_id, winner_tier_name,
        participants_count
      )
-     VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9, $10, $11)
+     VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8, $9, $10, $11, $12)
      RETURNING created_at`,
     [
       id,
       params.title.trim(),
       params.prize.trim(),
+      targetMonth,
       lottery.concurso,
       lottery.data,
       JSON.stringify(lottery.premios),
@@ -140,7 +152,7 @@ export async function runAndSaveRaffleDraw(params: {
       winner.supporterName,
       winner.tierId,
       winner.tierName,
-      supportersAsc.length,
+      monthlyTickets.length,
     ]
   );
 
@@ -148,6 +160,7 @@ export async function runAndSaveRaffleDraw(params: {
     id,
     title: params.title.trim(),
     prize: params.prize.trim(),
+    periodMonth: targetMonth,
     concurso: lottery.concurso,
     concursoDate: lottery.data,
     federalNumbers: lottery.premios,
@@ -155,7 +168,7 @@ export async function runAndSaveRaffleDraw(params: {
     winnerName: winner.supporterName,
     winnerTierId: winner.tierId,
     winnerTierName: winner.tierName,
-    participantsCount: supportersAsc.length,
+    participantsCount: monthlyTickets.length,
     createdAt: res.rows[0].created_at,
   };
 }

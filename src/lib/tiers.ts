@@ -117,3 +117,52 @@ export function formatTicketCode(ticketNumber: number, amount: number): string {
   const seq = String(Math.max(1, Math.floor(ticketNumber))).padStart(3, "0");
   return `${tier.tierNumber}#${seq}`;
 }
+
+export function normalizeSupporterHandle(raw: string | undefined | null): string {
+  const cleaned = (raw ?? "")
+    .trim()
+    .replace(/^@+/, "")
+    .replace(/\s+/g, "")
+    .toLowerCase();
+  return cleaned ? `@${cleaned}` : "";
+}
+
+export function formatSupporterDisplay(raw: string | undefined | null): string {
+  const trimmed = (raw ?? "").trim().replace(/^@+/, "").replace(/\s+/g, "");
+  return trimmed ? `@${trimmed}` : "Apoiador da Tropa";
+}
+
+export function getCurrentPeriodMonth(): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+  }).formatToParts(new Date());
+  const year = parts.find((p) => p.type === "year")?.value || "2026";
+  const month = parts.find((p) => p.type === "month")?.value || "12";
+  return `${year}-${month}`;
+}
+
+const MONTH_NAMES_PT = [
+  "Janeiro",
+  "Fevereiro",
+  "Março",
+  "Abril",
+  "Maio",
+  "Junho",
+  "Julho",
+  "Agosto",
+  "Setembro",
+  "Outubro",
+  "Novembro",
+  "Dezembro",
+];
+
+export function formatPeriodMonthLabel(periodMonth: string): string {
+  const [y, m] = periodMonth.split("-");
+  const monthIdx = Number(m) - 1;
+  if (!y || !Number.isFinite(monthIdx) || monthIdx < 0 || monthIdx > 11) {
+    return periodMonth;
+  }
+  return `${MONTH_NAMES_PT[monthIdx]}/${y}`;
+}

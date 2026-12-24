@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { getSiteConfig } from "@/lib/store";
 import { fetchFederalLottery } from "@/lib/lottery";
 import { listRaffleDraws } from "@/lib/raffles";
-import { listPaidSupporters } from "@/lib/orders";
+import { listMonthlyTickets } from "@/lib/orders";
+import { formatPeriodMonthLabel, getCurrentPeriodMonth } from "@/lib/tiers";
 import { SorteiosClient } from "@/components/SorteiosClient";
 
 export const dynamic = "force-dynamic";
@@ -16,19 +17,23 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SorteiosPage() {
-  const [config, lottery, draws, supporters] = await Promise.all([
+  const currentMonth = getCurrentPeriodMonth();
+  const monthLabel = formatPeriodMonthLabel(currentMonth);
+
+  const [config, lottery, draws, monthlyTickets] = await Promise.all([
     getSiteConfig(),
     fetchFederalLottery(),
     listRaffleDraws(30),
-    listPaidSupporters(500),
+    listMonthlyTickets(currentMonth),
   ]);
 
   return (
     <SorteiosClient
       config={config}
+      monthLabel={monthLabel}
       lottery={lottery}
       draws={draws}
-      participantsCount={supporters.length}
+      participantsCount={monthlyTickets.length}
     />
   );
 }

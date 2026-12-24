@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getSiteConfig } from "@/lib/store";
 import { createMercadoPagoPixPayment } from "@/lib/mercadopago";
 import { attachMercadoPagoPixToOrder, createOrderRecord } from "@/lib/orders";
+import { formatSupporterDisplay } from "@/lib/tiers";
 
 function getOriginFromRequest(request: Request): string {
   const url = new URL(request.url);
@@ -37,7 +38,8 @@ export async function POST(request: Request) {
     }
 
     const amount = Math.round(rawAmount * 100) / 100;
-    const supporterName = (body?.supporterName || "").trim().slice(0, 60);
+    const rawName = (body?.supporterName || "").trim().slice(0, 60);
+    const supporterName = rawName ? formatSupporterDisplay(rawName) : "";
     const message = (body?.message || "").trim().slice(0, 200);
     const rawEmail = (body?.email || "").trim().toLowerCase();
 

@@ -42,6 +42,7 @@ interface RecentOrderItem {
   email: string;
   amount: number;
   status: string;
+  periodMonth: string | null;
   ticketNumber: number | null;
   ticketCode: string | null;
   createdAt: string;
@@ -54,6 +55,8 @@ interface AdminClientProps {
   initialOrders: RecentOrderItem[];
   initialLottery: FederalLotteryResult | null;
   initialDraws: RaffleDrawItem[];
+  currentMonth: string;
+  currentMonthTicketsCount: number;
 }
 
 const ICON_OPTIONS: { value: IconName; label: string }[] = [
@@ -85,6 +88,8 @@ export function AdminClient({
   initialOrders,
   initialLottery,
   initialDraws,
+  currentMonth,
+  currentMonthTicketsCount,
 }: AdminClientProps) {
   const router = useRouter();
   const [authenticated, setAuthenticated] = useState(initialAuthenticated);
@@ -97,6 +102,7 @@ export function AdminClient({
   const [draws, setDraws] = useState<RaffleDrawItem[]>(initialDraws);
   const [raffleTitle, setRaffleTitle] = useState("");
   const [rafflePrize, setRafflePrize] = useState("");
+  const [rafflePeriodMonth, setRafflePeriodMonth] = useState(currentMonth);
   const [raffleConcurso, setRaffleConcurso] = useState("");
   const [runningDraw, setRunningDraw] = useState(false);
   const [raffleMessage, setRaffleMessage] = useState<{
@@ -202,6 +208,7 @@ export function AdminClient({
         body: JSON.stringify({
           title: raffleTitle,
           prize: rafflePrize,
+          periodMonth: rafflePeriodMonth.trim() || currentMonth,
           concurso: raffleConcurso.trim() || undefined,
         }),
       });
@@ -1426,8 +1433,8 @@ export function AdminClient({
                 </h2>
                 <p className="text-xs text-slate-400">
                   {initialLottery
-                    ? `Último Concurso ${initialLottery.concurso} (${initialLottery.data}) • 1º Prêmio: ${initialLottery.premios[0]}`
-                    : "Consulte automaticamente a Loteria Federal para sortear os códigos."}
+                    ? `Último Concurso ${initialLottery.concurso} (${initialLottery.data}) • 1º Prêmio: ${initialLottery.premios[0]} • ${currentMonthTicketsCount} código(s) em ${currentMonth}`
+                    : `Consulte automaticamente a Loteria Federal para sortear os códigos (${currentMonthTicketsCount} em ${currentMonth}).`}
                 </p>
               </div>
             </div>
@@ -1442,7 +1449,7 @@ export function AdminClient({
             </Link>
           </div>
 
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div>
               <label className="mb-1 block text-[11px] text-slate-400">
                 Nome do Sorteio
@@ -1471,7 +1478,19 @@ export function AdminClient({
 
             <div>
               <label className="mb-1 block text-[11px] text-slate-400">
-                Concurso (opcional — vazio = último)
+                Mês dos participantes
+              </label>
+              <input
+                type="month"
+                value={rafflePeriodMonth}
+                onChange={(e) => setRafflePeriodMonth(e.target.value)}
+                className="w-full rounded-lg border border-white/15 bg-[#050507] px-3 py-2 text-sm text-white outline-none focus:border-[#00A3FF]"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-[11px] text-slate-400">
+                Concurso (vazio = último)
               </label>
               <input
                 type="number"

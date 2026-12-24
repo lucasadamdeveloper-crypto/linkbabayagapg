@@ -13,11 +13,13 @@ export async function POST(request: Request) {
     const body = (await request.json()) as {
       title?: string;
       prize?: string;
+      periodMonth?: string;
       concurso?: number | string;
     };
 
     const title = (body?.title || "").trim();
     const prize = (body?.prize || "").trim();
+    const periodMonth = (body?.periodMonth || "").trim() || undefined;
     const concursoNum = body?.concurso ? Number(body.concurso) : undefined;
 
     if (!title || !prize) {
@@ -30,6 +32,7 @@ export async function POST(request: Request) {
     const draw = await runAndSaveRaffleDraw({
       title,
       prize,
+      periodMonth,
       concurso:
         concursoNum && Number.isFinite(concursoNum) ? concursoNum : undefined,
     });

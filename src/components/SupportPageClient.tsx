@@ -20,7 +20,11 @@ import {
   User,
 } from "lucide-react";
 import type { SiteConfig } from "@/data/config";
-import { SUPPORT_TIERS, getTierForAmount } from "@/lib/tiers";
+import {
+  SUPPORT_TIERS,
+  formatPeriodMonthLabel,
+  getTierForAmount,
+} from "@/lib/tiers";
 import { AmbientBackground } from "@/components/AmbientBackground";
 import { InstagramBadgeCard } from "@/components/InstagramBadgeCard";
 import { TierEmblem } from "@/components/TierEmblem";
@@ -62,6 +66,7 @@ export function SupportPageClient({ config }: SupportPageClientProps) {
     amount: number;
     supporterName?: string | null;
     ticketCode: string;
+    periodMonth?: string;
   } | null>(null);
   const [checkingNow, setCheckingNow] = useState(false);
 
@@ -82,6 +87,7 @@ export function SupportPageClient({ config }: SupportPageClientProps) {
         status?: string;
         amount?: number;
         supporterName?: string | null;
+        periodMonth?: string | null;
         ticketCode?: string | null;
       };
 
@@ -89,6 +95,7 @@ export function SupportPageClient({ config }: SupportPageClientProps) {
         setPaidData({
           amount: data.amount ?? parsedAmount,
           supporterName: data.supporterName,
+          periodMonth: data.periodMonth || undefined,
           ticketCode: data.ticketCode || `${activeTier.tierNumber}#001`,
         });
       }
@@ -329,6 +336,11 @@ export function SupportPageClient({ config }: SupportPageClientProps) {
                     supporterName={paidData.supporterName || supporterName}
                     amount={paidData.amount}
                     ticketCode={paidData.ticketCode}
+                    periodLabel={
+                      paidData.periodMonth
+                        ? formatPeriodMonthLabel(paidData.periodMonth)
+                        : undefined
+                    }
                     message={message}
                   />
 
@@ -585,9 +597,9 @@ export function SupportPageClient({ config }: SupportPageClientProps) {
                   </div>
 
                   <p className="mt-2.5 rounded-xl border border-[#FFD600]/20 bg-[#FFD600]/[0.06] px-3 py-2 text-[11px] leading-relaxed text-[#FFD600]/90">
-                    Seu <strong>@</strong> entra automaticamente para o{" "}
-                    <strong>Mural dos Apoiadores</strong> assim que o Pix cair,
-                    para eu saber quem ajudou e agradecer!
+                    Use sempre o mesmo <strong>@</strong>! Assim você acumula
+                    apoios no <strong>Mural</strong> para subir de selo e ganha
+                    um código novo a cada apoio para o <strong>sorteio do mês</strong>.
                   </p>
 
                   {error && (

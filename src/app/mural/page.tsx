@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getSiteConfig } from "@/lib/store";
-import { listPaidSupporters } from "@/lib/orders";
+import { listGroupedMuralSupporters } from "@/lib/orders";
+import { formatPeriodMonthLabel, getCurrentPeriodMonth } from "@/lib/tiers";
 import { MuralClient } from "@/components/MuralClient";
 
 export const dynamic = "force-dynamic";
@@ -14,10 +15,21 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function MuralPage() {
-  const [config, supporters] = await Promise.all([
+  const currentMonth = getCurrentPeriodMonth();
+  const monthLabel = formatPeriodMonthLabel(currentMonth);
+
+  const [config, monthlySupporters, allTimeSupporters] = await Promise.all([
     getSiteConfig(),
-    listPaidSupporters(60),
+    listGroupedMuralSupporters(currentMonth),
+    listGroupedMuralSupporters(),
   ]);
 
-  return <MuralClient config={config} supporters={supporters} />;
+  return (
+    <MuralClient
+      config={config}
+      monthLabel={monthLabel}
+      monthlySupporters={monthlySupporters}
+      allTimeSupporters={allTimeSupporters}
+    />
+  );
 }

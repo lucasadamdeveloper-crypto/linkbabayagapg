@@ -9,6 +9,7 @@ interface InstagramBadgeCardProps {
   supporterName: string;
   amount: number;
   ticketCode: string;
+  periodLabel?: string;
   message?: string;
 }
 
@@ -277,6 +278,7 @@ export function InstagramBadgeCard({
   supporterName,
   amount,
   ticketCode,
+  periodLabel,
   message,
 }: InstagramBadgeCardProps) {
   const tier = getTierForAmount(amount);
@@ -425,14 +427,17 @@ export function InstagramBadgeCard({
 
     ctx.fillStyle = "#FFFFFF";
     ctx.font = "700 26px sans-serif";
-    ctx.fillText("NO MURAL E CONCORRENDO AOS SORTEIOS", W / 2, 1592);
+    const footerBannerText = periodLabel
+      ? `SORTEIO ${periodLabel.toUpperCase()} • NO MURAL`
+      : "NO MURAL E CONCORRENDO AOS SORTEIOS";
+    ctx.fillText(footerBannerText, W / 2, 1592);
 
     ctx.fillStyle = "#64748B";
     ctx.font = "600 26px sans-serif";
     ctx.fillText("linkbabayagapg.vercel.app", W / 2, 1705);
 
     setImageUrl(canvas.toDataURL("image/png"));
-  }, [creatorName, displayNick, amount, formattedAmount, ticketCode, message, tier]);
+  }, [creatorName, displayNick, amount, formattedAmount, ticketCode, periodLabel, message, tier]);
 
   const fileName = `selo-${tier.id}-${ticketCode.replace("#", "-")}.png`;
 

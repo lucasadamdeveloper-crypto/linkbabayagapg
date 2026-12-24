@@ -15,12 +15,13 @@ import {
 import type { SiteConfig } from "@/data/config";
 import type { FederalLotteryResult } from "@/lib/lottery";
 import type { RaffleDrawItem } from "@/lib/raffles";
-import { SUPPORT_TIERS } from "@/lib/tiers";
+import { SUPPORT_TIERS, formatPeriodMonthLabel } from "@/lib/tiers";
 import { AmbientBackground } from "@/components/AmbientBackground";
 import { TierEmblem } from "@/components/TierEmblem";
 
 interface SorteiosClientProps {
   config: SiteConfig;
+  monthLabel: string;
   lottery: FederalLotteryResult | null;
   draws: RaffleDrawItem[];
   participantsCount: number;
@@ -28,6 +29,7 @@ interface SorteiosClientProps {
 
 export function SorteiosClient({
   config,
+  monthLabel,
   lottery,
   draws,
   participantsCount,
@@ -83,10 +85,12 @@ export function SorteiosClient({
               Sorteios da Comunidade {config.profile.name}
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-slate-300">
-              Quem apoia com qualquer valor recebe um código sequencial (
-              <strong className="text-[#FFD600]">#001, #002...</strong>) e
-              concorre automaticamente usando os números oficiais da{" "}
-              <strong className="text-white">Loteria Federal</strong>.
+              A cada apoio no mês você ganha um novo código sequencial (
+              <strong className="text-[#FFD600]">#001, #002...</strong>) para
+              concorrer no sorteio de{" "}
+              <strong className="text-white">{monthLabel}</strong> pela{" "}
+              <strong className="text-white">Loteria Federal</strong>. Apoiou 2x
+              no mês = 2 códigos concorrendo!
             </p>
           </motion.section>
 
@@ -162,10 +166,10 @@ export function SorteiosClient({
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#050507]/75 px-3.5 py-2.5 text-xs">
                 <span className="text-slate-300">
-                  Códigos ativos no Mural:{" "}
+                  Códigos concorrendo em {monthLabel}:{" "}
                   <strong className="text-[#FFD600]">
                     {participantsCount}{" "}
-                    {participantsCount === 1 ? "participante" : "participantes"}
+                    {participantsCount === 1 ? "código" : "códigos"}
                   </strong>
                 </span>
                 <Link
@@ -177,13 +181,12 @@ export function SorteiosClient({
               </div>
 
               <p className="mt-3 text-[11px] leading-relaxed text-slate-400">
-                <strong className="text-slate-300">Como funciona:</strong> o
-                código de cada apoiador termina na sequência única{" "}
-                <code>#001, #002, #003...</code> (com o dígito do selo na
-                frente, ex: <code>1#001</code>, <code>3#002</code>). O sorteio
-                usa o <strong>1º Prêmio da Loteria Federal</strong> pela fórmula{" "}
-                <code>((1º Prêmio - 1) % Total) + 1</code> para definir o
-                código vencedor de forma 100% auditável.
+                <strong className="text-slate-300">Como funciona:</strong> cada
+                mês inicia a contagem em <code>#001</code> (com o dígito do selo
+                na frente, ex: <code>1#001</code>, <code>3#002</code>). No
+                sorteio do mês, pegamos o <strong>1º Prêmio da Loteria Federal</strong>{" "}
+                e aplicamos <code>((1º Prêmio - 1) % Total do Mês) + 1</code>{" "}
+                para definir o código vencedor de forma 100% pública.
               </p>
             </div>
           </motion.section>
@@ -239,6 +242,9 @@ export function SorteiosClient({
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="rounded-md bg-[#FFD600]/15 px-2 py-0.5 text-[10px] font-bold text-[#FFD600] uppercase">
                               {draw.prize}
+                            </span>
+                            <span className="rounded-md bg-[#00A3FF]/15 px-2 py-0.5 text-[10px] font-bold text-[#38BDF8]">
+                              {formatPeriodMonthLabel(draw.periodMonth)}
                             </span>
                             <span className="text-[11px] text-slate-400">
                               Concurso {draw.concurso}
