@@ -25,6 +25,7 @@ import type {
   GamesPackConfig,
   IconName,
   LinkItem,
+  LinkSection,
   SiteConfig,
   SocialItem,
   StatusMode,
@@ -310,15 +311,17 @@ export function AdminClient({
     }));
   };
 
-  const addLink = () => {
+  const addLink = (section: LinkSection = "main") => {
+    const isGame = section === "games";
     const newItem: LinkItem = {
       id: `link-${Date.now()}`,
-      title: "Novo Link",
-      subtitle: "Descrição curta do link",
+      title: isGame ? "Novo Jogo Hypado" : "Novo Link",
+      subtitle: isGame ? "Jogo que viralizou no canal" : "Descrição curta do link",
       url: "https://",
-      icon: "globe",
+      icon: isGame ? "gamepad" : "globe",
       accent: config.links.length % 2 === 0 ? "yellow" : "blue",
-      badge: "",
+      badge: isGame ? "JOGOS WEB" : "",
+      section,
     };
     setConfig((prev) => ({
       ...prev,
@@ -528,14 +531,88 @@ export function AdminClient({
                 Adicione, edite, reordene ou remova os botões da sua página.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={addLink}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#FFD600]/45 bg-[#FFD600]/15 px-3.5 py-2 text-xs font-bold text-[#FFD600] transition-colors hover:bg-[#FFD600] hover:text-[#050507]"
-            >
-              <Plus className="h-4 w-4" />
-              <span>Adicionar Novo Link</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => addLink("main")}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#00A3FF]/45 bg-[#00A3FF]/15 px-3 py-2 text-xs font-bold text-[#00A3FF] transition-colors hover:bg-[#00A3FF] hover:text-[#050507]"
+              >
+                <Plus className="h-4 w-4" />
+                <span>Adicionar Link</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => addLink("games")}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#FFD600]/45 bg-[#FFD600]/15 px-3 py-2 text-xs font-bold text-[#FFD600] transition-colors hover:bg-[#FFD600] hover:text-[#050507]"
+              >
+                <Plus className="h-4 w-4" />
+                <span>Adicionar Jogo da Vez</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Título e subtítulo da seção Jogos da Vez */}
+          <div className="mt-4 rounded-xl border border-[#FFD600]/20 bg-[#050507]/60 p-3.5">
+            <p className="mb-2 text-[11px] font-semibold text-[#FFD600]">
+              Cabeçalho da seção &quot;Jogos da Vez&quot; (aparece acima dos jogos marcados abaixo)
+            </p>
+            <div className="grid gap-2.5 sm:grid-cols-3">
+              <input
+                type="text"
+                value={config.gamesSection?.title ?? "Jogos da Vez"}
+                onChange={(e) =>
+                  setConfig((prev) => ({
+                    ...prev,
+                    gamesSection: {
+                      title: e.target.value,
+                      subtitle:
+                        prev.gamesSection?.subtitle ??
+                        "Os mais hypados que viralizaram nos vídeos!",
+                      badge: prev.gamesSection?.badge ?? "HYPADOS",
+                    },
+                  }))
+                }
+                placeholder="Jogos da Vez"
+                className="rounded-lg border border-white/15 bg-[#0B0D14] px-3 py-1.5 text-xs text-white outline-none focus:border-[#FFD600]"
+              />
+              <input
+                type="text"
+                value={
+                  config.gamesSection?.subtitle ??
+                  "Os mais hypados que viralizaram nos vídeos!"
+                }
+                onChange={(e) =>
+                  setConfig((prev) => ({
+                    ...prev,
+                    gamesSection: {
+                      title: prev.gamesSection?.title ?? "Jogos da Vez",
+                      subtitle: e.target.value,
+                      badge: prev.gamesSection?.badge ?? "HYPADOS",
+                    },
+                  }))
+                }
+                placeholder="Subtítulo da seção"
+                className="rounded-lg border border-white/15 bg-[#0B0D14] px-3 py-1.5 text-xs text-white outline-none focus:border-[#FFD600]"
+              />
+              <input
+                type="text"
+                value={config.gamesSection?.badge ?? "HYPADOS"}
+                onChange={(e) =>
+                  setConfig((prev) => ({
+                    ...prev,
+                    gamesSection: {
+                      title: prev.gamesSection?.title ?? "Jogos da Vez",
+                      subtitle:
+                        prev.gamesSection?.subtitle ??
+                        "Os mais hypados que viralizaram nos vídeos!",
+                      badge: e.target.value,
+                    },
+                  }))
+                }
+                placeholder="Badge (ex: HYPADOS)"
+                className="rounded-lg border border-white/15 bg-[#0B0D14] px-3 py-1.5 text-xs text-white outline-none focus:border-[#FFD600]"
+              />
+            </div>
           </div>
 
           <div className="mt-4 space-y-4">
@@ -565,6 +642,15 @@ export function AdminClient({
                     </span>
                     <span className="text-xs font-semibold text-slate-300">
                       Link #{idx + 1}
+                    </span>
+                    <span
+                      className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${
+                        link.section === "games"
+                          ? "bg-[#FFD600]/15 text-[#FFD600]"
+                          : "bg-white/10 text-slate-300"
+                      }`}
+                    >
+                      {link.section === "games" ? "Jogos da Vez" : "Principal"}
                     </span>
                   </div>
 
@@ -640,7 +726,25 @@ export function AdminClient({
                     />
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    <div>
+                      <label className="mb-1 block text-[11px] text-slate-400">
+                        Seção
+                      </label>
+                      <select
+                        value={link.section || "main"}
+                        onChange={(e) =>
+                          updateLink(idx, {
+                            section: e.target.value as LinkSection,
+                          })
+                        }
+                        className="w-full rounded-lg border border-white/15 bg-[#0B0D14] px-2 py-2 text-xs text-white outline-none focus:border-[#FFD600]"
+                      >
+                        <option value="main">Links Principais</option>
+                        <option value="games">Jogos da Vez</option>
+                      </select>
+                    </div>
+
                     <div>
                       <label className="mb-1 block text-[11px] text-slate-400">
                         Ícone

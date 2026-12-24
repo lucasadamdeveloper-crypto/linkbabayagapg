@@ -27,6 +27,8 @@ export type AccentColor = "blue" | "yellow";
 
 export type StatusMode = "new_video" | "live" | "online" | "offline";
 
+export type LinkSection = "main" | "games";
+
 export interface SocialItem {
   id: string;
   label: string;
@@ -59,6 +61,14 @@ export interface LinkItem {
   imageUrl?: string;
   accent?: AccentColor;
   badge?: string;
+  /** Define se aparece nos links principais ou na seção "Jogos da Vez" */
+  section?: LinkSection;
+}
+
+export interface GamesSectionHeader {
+  title: string;
+  subtitle: string;
+  badge: string;
 }
 
 export interface GamesPackConfig {
@@ -95,6 +105,7 @@ export interface SiteConfig {
   socials: SocialItem[];
   featured: FeaturedLink;
   links: LinkItem[];
+  gamesSection?: GamesSectionHeader;
   gamesPack?: GamesPackConfig;
   footer: {
     copyrightName: string;
@@ -193,6 +204,12 @@ export const siteConfig: SiteConfig = {
       badge: "SITE",
     },
   ],
+
+  gamesSection: {
+    title: "Jogos da Vez",
+    subtitle: "Os mais hypados que viralizaram nos vídeos!",
+    badge: "HYPADOS",
+  },
 
   gamesPack: {
     enabled: true,

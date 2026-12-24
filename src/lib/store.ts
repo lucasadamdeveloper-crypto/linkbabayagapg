@@ -1,7 +1,12 @@
 import fs from "fs/promises";
 import path from "path";
 import { Pool } from "pg";
-import { siteConfig, type GamesPackConfig, type SiteConfig } from "@/data/config";
+import {
+  siteConfig,
+  type GamesPackConfig,
+  type GamesSectionHeader,
+  type SiteConfig,
+} from "@/data/config";
 
 const LOCAL_CONFIG_PATH = path.join(process.cwd(), "data", "site-config.json");
 
@@ -57,6 +62,7 @@ export function normalizeUrl(raw: string | undefined): string {
 }
 
 export const defaultGamesPack: GamesPackConfig = siteConfig.gamesPack!;
+export const defaultGamesSection: GamesSectionHeader = siteConfig.gamesSection!;
 
 export function sanitizeSiteConfig(input: Partial<SiteConfig>): SiteConfig {
   const rawPrice = Number(input.gamesPack?.price);
@@ -137,8 +143,17 @@ export function sanitizeSiteConfig(input: Partial<SiteConfig>): SiteConfig {
             imageUrl: l.imageUrl?.trim() ? normalizeUrl(l.imageUrl) : undefined,
             accent: l.accent === "yellow" ? "yellow" : "blue",
             badge: l.badge?.trim() || undefined,
+            section: l.section === "games" ? "games" : "main",
           }))
       : siteConfig.links,
+    gamesSection: {
+      title:
+        input.gamesSection?.title?.trim() || defaultGamesSection.title,
+      subtitle:
+        input.gamesSection?.subtitle?.trim() ?? defaultGamesSection.subtitle,
+      badge:
+        input.gamesSection?.badge?.trim() || defaultGamesSection.badge,
+    },
     gamesPack: {
       enabled:
         typeof input.gamesPack?.enabled === "boolean"
