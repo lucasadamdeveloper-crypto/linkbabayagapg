@@ -15,7 +15,9 @@ import {
   LogOut,
   Plus,
   Save,
+  Ticket,
   Trash2,
+  Trophy,
   Upload,
   X,
 } from "lucide-react";
@@ -29,6 +31,8 @@ import type {
   SocialItem,
   StatusMode,
 } from "@/data/config";
+import type { FederalLotteryResult } from "@/lib/lottery";
+import type { RaffleDrawItem } from "@/lib/raffles";
 import { BrandIcon } from "@/components/Icons";
 
 interface RecentOrderItem {
@@ -38,6 +42,8 @@ interface RecentOrderItem {
   email: string;
   amount: number;
   status: string;
+  ticketNumber: number | null;
+  ticketCode: string | null;
   createdAt: string;
   paidAt: string | null;
 }
@@ -46,6 +52,8 @@ interface AdminClientProps {
   initialAuthenticated: boolean;
   initialConfig: SiteConfig;
   initialOrders: RecentOrderItem[];
+  initialLottery: FederalLotteryResult | null;
+  initialDraws: RaffleDrawItem[];
 }
 
 const ICON_OPTIONS: { value: IconName; label: string }[] = [
@@ -75,6 +83,8 @@ export function AdminClient({
   initialAuthenticated,
   initialConfig,
   initialOrders,
+  initialLottery,
+  initialDraws,
 }: AdminClientProps) {
   const router = useRouter();
   const [authenticated, setAuthenticated] = useState(initialAuthenticated);
@@ -84,6 +94,15 @@ export function AdminClient({
   const [loggingIn, setLoggingIn] = useState(false);
 
   const [config, setConfig] = useState<SiteConfig>(initialConfig);
+  const [draws, setDraws] = useState<RaffleDrawItem[]>(initialDraws);
+  const [raffleTitle, setRaffleTitle] = useState("");
+  const [rafflePrize, setRafflePrize] = useState("");
+  const [raffleConcurso, setRaffleConcurso] = useState("");
+  const [runningDraw, setRunningDraw] = useState(false);
+  const [raffleMessage, setRaffleMessage] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<{
     type: "success" | "error";
@@ -162,6 +181,66 @@ export function AdminClient({
       });
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleRunRaffle = async () => {
+    setRaffleMessage(null);
+    if (!raffleTitle.trim() || !rafflePrize.trim()) {
+      setRaffleMessage({
+        type: "error",
+        text: "Preencha o nome do sorteio e o prêmio.",
+      });
+      return;
+    }
+
+    setRunningDraw(true);
+    try {
+      const res = await fetch("/api/admin/raffles", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: raffleTitle,
+          prize: rafflePrize,
+          concurso: raffleConcurso.trim() || undefined,
+        }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        draw?: RaffleDrawItem;
+        error?: string;
+      };
+      if (!res.ok || !data.draw) {
+        setRaffleMessage({
+          type: "error",
+          text: data.error || "Falha ao realizar sorteio.",
+        });
+      } else {
+        setDraws((prev) => [data.draw!, ...prev]);
+        setRaffleTitle("");
+        setRafflePrize("");
+        setRaffleConcurso("");
+        setRaffleMessage({
+          type: "success",
+          text: `Sorteio realizado! Ganhador: ${data.draw.winnerName} (${data.draw.winnerTicketCode}) pelo Concurso ${data.draw.concurso}!`,
+        });
+      }
+    } catch {
+      setRaffleMessage({
+        type: "error",
+        text: "Erro de conexão ao realizar sorteio.",
+      });
+    } finally {
+      setRunningDraw(false);
+    }
+  };
+
+  const handleDeleteDraw = async (id: string) => {
+    const res = await fetch(`/api/admin/raffles?id=${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    });
+    if (res.ok) {
+      setDraws((prev) => prev.filter((d) => d.id !== id));
     }
   };
 
@@ -1297,9 +1376,16 @@ export function AdminClient({
                     className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 bg-[#050507]/80 px-3 py-2 text-xs"
                   >
                     <div className="min-w-0 flex-1">
-                      <span className="font-medium text-slate-200">
-                        {ord.supporterName || "Apoiador da Tropa"}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-medium text-slate-200">
+                          {ord.supporterName || "Apoiador da Tropa"}
+                        </span>
+                        {ord.ticketCode && (
+                          <span className="rounded bg-[#FFD600]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#FFD600]">
+                            {ord.ticketCode}
+                          </span>
+                        )}
+                      </div>
                       {ord.message && (
                         <p className="truncate text-[11px] text-slate-400">
                           &ldquo;{ord.message}&rdquo;
@@ -1327,7 +1413,142 @@ export function AdminClient({
           )}
         </section>
 
-        {/* 6. RODAPÉ & CONTATO COMERCIAL */}
+        {/* 6. SORTEIOS & LOTERIA FEDERAL (/sorteios) */}
+        <section className="rounded-2xl border border-[#00A3FF]/30 bg-[#0B0D14]/85 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#00A3FF]/35 bg-[#00A3FF]/10 text-[#00A3FF]">
+                <Ticket className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="font-display text-base font-bold text-white">
+                  Sorteios pela Loteria Federal (/sorteios)
+                </h2>
+                <p className="text-xs text-slate-400">
+                  {initialLottery
+                    ? `Último Concurso ${initialLottery.concurso} (${initialLottery.data}) • 1º Prêmio: ${initialLottery.premios[0]}`
+                    : "Consulte automaticamente a Loteria Federal para sortear os códigos."}
+                </p>
+              </div>
+            </div>
+
+            <Link
+              href="/sorteios"
+              target="_blank"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-[#00A3FF]/50 hover:text-white"
+            >
+              <span>Abrir /sorteios</span>
+              <ExternalLink className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <div>
+              <label className="mb-1 block text-[11px] text-slate-400">
+                Nome do Sorteio
+              </label>
+              <input
+                type="text"
+                value={raffleTitle}
+                onChange={(e) => setRaffleTitle(e.target.value)}
+                placeholder="Ex: Sorteio da Tropa #01"
+                className="w-full rounded-lg border border-white/15 bg-[#050507] px-3 py-2 text-sm text-white outline-none focus:border-[#00A3FF]"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-[11px] text-slate-400">
+                Prêmio
+              </label>
+              <input
+                type="text"
+                value={rafflePrize}
+                onChange={(e) => setRafflePrize(e.target.value)}
+                placeholder="Ex: Gift Card R$ 50"
+                className="w-full rounded-lg border border-white/15 bg-[#050507] px-3 py-2 text-sm text-white outline-none focus:border-[#00A3FF]"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-[11px] text-slate-400">
+                Concurso (opcional — vazio = último)
+              </label>
+              <input
+                type="number"
+                value={raffleConcurso}
+                onChange={(e) => setRaffleConcurso(e.target.value)}
+                placeholder={
+                  initialLottery ? String(initialLottery.concurso) : "Último"
+                }
+                className="w-full rounded-lg border border-white/15 bg-[#050507] px-3 py-2 text-sm text-white outline-none focus:border-[#00A3FF]"
+              />
+            </div>
+          </div>
+
+          {raffleMessage && (
+            <p
+              className={`mt-3 rounded-lg border px-3 py-2 text-xs ${
+                raffleMessage.type === "success"
+                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
+                  : "border-red-500/40 bg-red-500/10 text-red-300"
+              }`}
+            >
+              {raffleMessage.text}
+            </p>
+          )}
+
+          <button
+            type="button"
+            onClick={() => void handleRunRaffle()}
+            disabled={runningDraw}
+            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#00A3FF] to-[#FFD600] px-4 py-2.5 text-xs font-bold text-[#050507] transition-opacity hover:opacity-95 disabled:opacity-60"
+          >
+            <Trophy className="h-4 w-4" />
+            <span>
+              {runningDraw
+                ? "Consultando Loteria Federal..."
+                : "Sortear Agora com a Loteria Federal"}
+            </span>
+          </button>
+
+          {draws.length > 0 && (
+            <div className="mt-5 border-t border-white/10 pt-4">
+              <h3 className="text-xs font-bold tracking-wider text-slate-300 uppercase">
+                Sorteios Realizados ({draws.length})
+              </h3>
+              <div className="mt-2.5 space-y-2">
+                {draws.map((d) => (
+                  <div
+                    key={d.id}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 bg-[#050507]/80 px-3 py-2 text-xs"
+                  >
+                    <div>
+                      <span className="font-semibold text-white">
+                        {d.title}
+                      </span>{" "}
+                      <span className="text-[#FFD600]">({d.prize})</span>
+                      <p className="text-[11px] text-slate-400">
+                        Ganhador: <strong className="text-white">{d.winnerName}</strong>{" "}
+                        • Código <strong>{d.winnerTicketCode}</strong> • Concurso{" "}
+                        {d.concurso}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void handleDeleteDraw(d.id)}
+                      title="Excluir sorteio"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-red-500/25 bg-red-500/10 text-red-300 hover:bg-red-500/20"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* 7. RODAPÉ & CONTATO COMERCIAL */}
         <section className="rounded-2xl border border-white/10 bg-[#0B0D14]/80 p-5">
           <h2 className="font-display text-base font-bold text-white">
             Rodapé & Contato Comercial

@@ -23,6 +23,7 @@ import type { SiteConfig } from "@/data/config";
 import { SUPPORT_TIERS, getTierForAmount } from "@/lib/tiers";
 import { AmbientBackground } from "@/components/AmbientBackground";
 import { InstagramBadgeCard } from "@/components/InstagramBadgeCard";
+import { TierEmblem } from "@/components/TierEmblem";
 
 interface SupportPageClientProps {
   config: SiteConfig;
@@ -60,6 +61,7 @@ export function SupportPageClient({ config }: SupportPageClientProps) {
   const [paidData, setPaidData] = useState<{
     amount: number;
     supporterName?: string | null;
+    ticketCode: string;
   } | null>(null);
   const [checkingNow, setCheckingNow] = useState(false);
 
@@ -80,12 +82,14 @@ export function SupportPageClient({ config }: SupportPageClientProps) {
         status?: string;
         amount?: number;
         supporterName?: string | null;
+        ticketCode?: string | null;
       };
 
       if (data.status === "paid") {
         setPaidData({
           amount: data.amount ?? parsedAmount,
           supporterName: data.supporterName,
+          ticketCode: data.ticketCode || `${activeTier.tierNumber}#001`,
         });
       }
     } catch {
@@ -314,7 +318,9 @@ export function SupportPageClient({ config }: SupportPageClientProps) {
                     <strong className="text-[#FFD600]">
                       {formatBRL(paidData.amount)}
                     </strong>{" "}
-                    foi confirmado e seu <strong className="text-white">@</strong> já entrou para o{" "}
+                    foi confirmado com o código{" "}
+                    <strong className="text-white">{paidData.ticketCode}</strong>{" "}
+                    e já está no{" "}
                     <strong className="text-[#FFD600]">Mural dos Apoiadores</strong>!
                   </p>
 
@@ -322,6 +328,7 @@ export function SupportPageClient({ config }: SupportPageClientProps) {
                     creatorName={config.profile.name}
                     supporterName={paidData.supporterName || supporterName}
                     amount={paidData.amount}
+                    ticketCode={paidData.ticketCode}
                     message={message}
                   />
 
@@ -516,14 +523,15 @@ export function SupportPageClient({ config }: SupportPageClientProps) {
                             key={tier.id}
                             type="button"
                             onClick={() => handleSelectPreset(tier.minAmount)}
-                            className={`rounded-lg border px-1.5 py-1.5 text-center transition-all ${
+                            className={`flex flex-col items-center rounded-lg border px-1.5 py-1.5 text-center transition-all ${
                               isActive
                                 ? `${tier.badgeClasses} scale-[1.03] shadow-sm`
                                 : "border-white/10 bg-white/[0.02] text-slate-400 hover:border-white/25 hover:text-slate-200"
                             }`}
                           >
+                            <TierEmblem tierId={tier.id} className="mb-1 h-5 w-5" />
                             <div className="text-[10px] font-bold uppercase">
-                              {tier.name}
+                              {tier.tierNumber}# {tier.name}
                             </div>
                             <div className="text-[9px] opacity-80">
                               R$ {tier.minAmount}+

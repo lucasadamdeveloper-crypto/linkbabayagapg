@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getOrderById, verifyAndConfirmOrder } from "@/lib/orders";
+import { formatTicketCode } from "@/lib/tiers";
 
 export async function GET(request: Request) {
   try {
@@ -22,11 +23,19 @@ export async function GET(request: Request) {
     }
 
     const updatedOrder = await verifyAndConfirmOrder(order);
+    const amount = Number(updatedOrder.amount);
+    const ticketCode =
+      updatedOrder.ticket_code ||
+      (updatedOrder.ticket_number
+        ? formatTicketCode(updatedOrder.ticket_number, amount)
+        : null);
 
     return NextResponse.json({
       status: updatedOrder.status,
-      amount: Number(updatedOrder.amount),
+      amount,
       supporterName: updatedOrder.supporter_name,
+      ticketNumber: updatedOrder.ticket_number,
+      ticketCode,
     });
   } catch (error) {
     console.error("Erro ao consultar status do Pix:", error);

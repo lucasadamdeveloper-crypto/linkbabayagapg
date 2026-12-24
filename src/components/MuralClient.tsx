@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { motion, MotionConfig } from "framer-motion";
-import { ArrowLeft, HeartHandshake, Sparkles, Trophy } from "lucide-react";
+import { ArrowLeft, HeartHandshake, Sparkles, Ticket, Trophy } from "lucide-react";
 import type { SiteConfig } from "@/data/config";
 import type { PublicSupporterItem } from "@/lib/orders";
 import { getTierForAmount } from "@/lib/tiers";
 import { AmbientBackground } from "@/components/AmbientBackground";
+import { TierEmblem } from "@/components/TierEmblem";
 
 interface MuralClientProps {
   config: SiteConfig;
@@ -46,16 +47,26 @@ export function MuralClient({ config, supporters }: MuralClientProps) {
               className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-slate-300 backdrop-blur-md transition-colors hover:border-[#00A3FF]/50 hover:text-white"
             >
               <ArrowLeft className="h-3.5 w-3.5 text-[#00A3FF]" />
-              <span>Voltar para {config.profile.name}</span>
+              <span>Voltar</span>
             </Link>
 
-            <Link
-              href="/apoie"
-              className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#00A3FF] to-[#FFD600] px-3.5 py-1.5 text-xs font-bold text-[#050507] transition-opacity hover:opacity-95"
-            >
-              <HeartHandshake className="h-3.5 w-3.5" />
-              <span>Quero Apoiar</span>
-            </Link>
+            <div className="flex items-center gap-2">
+              <Link
+                href="/sorteios"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#00A3FF]/40 bg-[#00A3FF]/10 px-3 py-1.5 text-xs font-semibold text-[#38BDF8] transition-colors hover:bg-[#00A3FF]/20"
+              >
+                <Ticket className="h-3.5 w-3.5" />
+                <span>Sorteios</span>
+              </Link>
+
+              <Link
+                href="/apoie"
+                className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#00A3FF] to-[#FFD600] px-3.5 py-1.5 text-xs font-bold text-[#050507] transition-opacity hover:opacity-95"
+              >
+                <HeartHandshake className="h-3.5 w-3.5" />
+                <span>Quero Apoiar</span>
+              </Link>
+            </div>
           </div>
 
           {/* Cabeçalho */}
@@ -74,8 +85,9 @@ export function MuralClient({ config, supporters }: MuralClientProps) {
               Quem Fortalece o {config.profile.name}
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-slate-300">
-              Obrigado a toda a tropa que apoia o canal para sorteios, rifas e
-              ajuda à nossa comunidade!
+              Cada apoiador recebe um código exclusivo (ex.:{" "}
+              <strong className="text-[#FFD600]">1#001</strong>) e um selo único
+              pelo seu apoio!
             </p>
           </motion.section>
 
@@ -90,11 +102,11 @@ export function MuralClient({ config, supporters }: MuralClientProps) {
               >
                 <Sparkles className="mx-auto h-8 w-8 text-[#FFD600]" />
                 <h2 className="font-display mt-3 text-base font-bold text-white">
-                  O Mural está esperando o primeiro nome!
+                  O Mural está esperando o código #001!
                 </h2>
                 <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
-                  Seja o primeiro da tropa a apoiar com qualquer valor e eternize
-                  seu @ aqui no mural oficial.
+                  Seja o primeiro da tropa a apoiar com qualquer valor, ganhe
+                  seu selo exclusivo e entre para os sorteios.
                 </p>
                 <Link
                   href="/apoie"
@@ -114,49 +126,51 @@ export function MuralClient({ config, supporters }: MuralClientProps) {
                     initial={{ opacity: 0, y: 16 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.1 }}
-                    transition={{ duration: 0.35, delay: Math.min(idx * 0.04, 0.25) }}
+                    transition={{
+                      duration: 0.35,
+                      delay: Math.min(idx * 0.04, 0.25),
+                    }}
                     className={`rounded-2xl border p-4 backdrop-blur-xl ${
                       isFirst
                         ? `${tier.borderClasses} bg-[#0F111A]/90 shadow-[0_0_24px_rgba(255,214,0,0.12)]`
                         : "border-white/10 bg-[#0B0D14]/80"
                     }`}
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <div
-                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${tier.badgeClasses}`}
-                        >
-                          <Trophy className="h-4 w-4" />
-                        </div>
-                        <div>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <p className="font-display text-sm font-bold text-white">
-                              {sup.supporterName}
-                            </p>
-                            <span
-                              className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${tier.badgeClasses}`}
-                            >
-                              {tier.name}
-                            </span>
-                          </div>
-                          <p className="text-[11px] text-slate-500">
-                            {formatDate(sup.paidAt)}
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="font-display truncate text-sm font-bold text-white sm:text-base">
+                            {sup.supporterName}
                           </p>
+                          <span
+                            className={`rounded-md border px-2 py-0.5 text-[11px] font-extrabold ${tier.badgeClasses}`}
+                          >
+                            {sup.ticketCode}
+                          </span>
+                          <span className="text-[11px] font-medium text-slate-400">
+                            • {formatBRL(sup.amount)}
+                          </span>
                         </div>
+
+                        {sup.message && (
+                          <p className="mt-2 rounded-xl border border-white/[0.06] bg-[#050507]/70 px-3 py-2 text-xs leading-relaxed text-slate-300">
+                            &ldquo;{sup.message}&rdquo;
+                          </p>
+                        )}
+
+                        <p className="mt-1.5 text-[11px] text-slate-500">
+                          Selo {tier.name} • {formatDate(sup.paidAt)}
+                        </p>
                       </div>
 
-                      <span
-                        className={`rounded-lg border px-2.5 py-1 text-xs font-bold ${tier.badgeClasses}`}
+                      {/* Selo exclusivo do apoiador do lado direito */}
+                      <div
+                        title={`Selo ${tier.name} (${sup.ticketCode})`}
+                        className={`flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl border bg-[#050507]/85 ${tier.borderClasses}`}
                       >
-                        {formatBRL(sup.amount)}
-                      </span>
+                        <TierEmblem tierId={tier.id} className="h-9 w-9" />
+                      </div>
                     </div>
-
-                    {sup.message && (
-                      <p className="mt-2.5 rounded-xl border border-white/[0.06] bg-[#050507]/70 px-3 py-2 text-xs leading-relaxed text-slate-300">
-                        &ldquo;{sup.message}&rdquo;
-                      </p>
-                    )}
                   </motion.div>
                 );
               })
