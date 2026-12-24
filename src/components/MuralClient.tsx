@@ -5,6 +5,7 @@ import { motion, MotionConfig } from "framer-motion";
 import { ArrowLeft, HeartHandshake, Sparkles, Trophy } from "lucide-react";
 import type { SiteConfig } from "@/data/config";
 import type { PublicSupporterItem } from "@/lib/orders";
+import { getTierForAmount } from "@/lib/tiers";
 import { AmbientBackground } from "@/components/AmbientBackground";
 
 interface MuralClientProps {
@@ -106,6 +107,7 @@ export function MuralClient({ config, supporters }: MuralClientProps) {
             ) : (
               supporters.map((sup, idx) => {
                 const isFirst = idx === 0;
+                const tier = getTierForAmount(sup.amount);
                 return (
                   <motion.div
                     key={sup.id}
@@ -115,32 +117,37 @@ export function MuralClient({ config, supporters }: MuralClientProps) {
                     transition={{ duration: 0.35, delay: Math.min(idx * 0.04, 0.25) }}
                     className={`rounded-2xl border p-4 backdrop-blur-xl ${
                       isFirst
-                        ? "border-[#FFD600]/45 bg-[#0F111A]/90 shadow-[0_0_24px_rgba(255,214,0,0.12)]"
+                        ? `${tier.borderClasses} bg-[#0F111A]/90 shadow-[0_0_24px_rgba(255,214,0,0.12)]`
                         : "border-white/10 bg-[#0B0D14]/80"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-2.5">
                         <div
-                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
-                            isFirst
-                              ? "border-[#FFD600]/40 bg-[#FFD600]/15 text-[#FFD600]"
-                              : "border-[#00A3FF]/30 bg-[#00A3FF]/10 text-[#00A3FF]"
-                          }`}
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${tier.badgeClasses}`}
                         >
                           <Trophy className="h-4 w-4" />
                         </div>
                         <div>
-                          <p className="font-display text-sm font-bold text-white">
-                            {sup.supporterName}
-                          </p>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="font-display text-sm font-bold text-white">
+                              {sup.supporterName}
+                            </p>
+                            <span
+                              className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${tier.badgeClasses}`}
+                            >
+                              {tier.name}
+                            </span>
+                          </div>
                           <p className="text-[11px] text-slate-500">
                             {formatDate(sup.paidAt)}
                           </p>
                         </div>
                       </div>
 
-                      <span className="rounded-lg border border-[#FFD600]/30 bg-[#FFD600]/10 px-2.5 py-1 text-xs font-bold text-[#FFD600]">
+                      <span
+                        className={`rounded-lg border px-2.5 py-1 text-xs font-bold ${tier.badgeClasses}`}
+                      >
                         {formatBRL(sup.amount)}
                       </span>
                     </div>

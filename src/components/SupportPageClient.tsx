@@ -20,7 +20,9 @@ import {
   User,
 } from "lucide-react";
 import type { SiteConfig } from "@/data/config";
+import { SUPPORT_TIERS, getTierForAmount } from "@/lib/tiers";
 import { AmbientBackground } from "@/components/AmbientBackground";
+import { InstagramBadgeCard } from "@/components/InstagramBadgeCard";
 
 interface SupportPageClientProps {
   config: SiteConfig;
@@ -64,6 +66,7 @@ export function SupportPageClient({ config }: SupportPageClientProps) {
   const parsedAmount = Number(amountInput.replace(",", "."));
   const isValidAmount =
     Number.isFinite(parsedAmount) && parsedAmount >= 1 && parsedAmount <= 10000;
+  const activeTier = getTierForAmount(isValidAmount ? parsedAmount : 1);
 
   const checkOrderStatus = async (orderId: string, manual = false) => {
     if (manual) setCheckingNow(true);
@@ -315,6 +318,13 @@ export function SupportPageClient({ config }: SupportPageClientProps) {
                     <strong className="text-[#FFD600]">Mural dos Apoiadores</strong>!
                   </p>
 
+                  <InstagramBadgeCard
+                    creatorName={config.profile.name}
+                    supporterName={paidData.supporterName || supporterName}
+                    amount={paidData.amount}
+                    message={message}
+                  />
+
                   <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
                     <Link
                       href="/mural"
@@ -482,6 +492,45 @@ export function SupportPageClient({ config }: SupportPageClientProps) {
                         placeholder="5,00"
                         className="font-display w-full rounded-xl border border-white/15 bg-[#050507] py-3 pr-3.5 pl-10 text-base font-bold text-white outline-none transition-colors focus:border-[#FFD600]"
                       />
+                    </div>
+                  </div>
+
+                  {/* Preview do Selo para Instagram de acordo com o valor */}
+                  <div className="mt-3.5 rounded-xl border border-white/10 bg-[#050507]/80 p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[11px] font-medium text-slate-400">
+                        Selo para postar no Instagram:
+                      </span>
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase ${activeTier.badgeClasses}`}
+                      >
+                        <Sparkles className="h-3 w-3" />
+                        Selo {activeTier.name}
+                      </span>
+                    </div>
+                    <div className="mt-2.5 grid grid-cols-3 gap-1.5 sm:grid-cols-6">
+                      {SUPPORT_TIERS.map((tier) => {
+                        const isActive = activeTier.id === tier.id;
+                        return (
+                          <button
+                            key={tier.id}
+                            type="button"
+                            onClick={() => handleSelectPreset(tier.minAmount)}
+                            className={`rounded-lg border px-1.5 py-1.5 text-center transition-all ${
+                              isActive
+                                ? `${tier.badgeClasses} scale-[1.03] shadow-sm`
+                                : "border-white/10 bg-white/[0.02] text-slate-400 hover:border-white/25 hover:text-slate-200"
+                            }`}
+                          >
+                            <div className="text-[10px] font-bold uppercase">
+                              {tier.name}
+                            </div>
+                            <div className="text-[9px] opacity-80">
+                              R$ {tier.minAmount}+
+                            </div>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
 
