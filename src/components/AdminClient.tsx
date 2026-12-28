@@ -639,9 +639,8 @@ export function AdminClient({
               </h2>
               <p className="text-xs text-slate-400">
                 Adicione, edite, reordene ou remova os botões da sua página.
-                Links em <strong>Jogos da Vez</strong> ou com{" "}
-                <strong>#jogos</strong> na tag exibem um pop-up de apoio antes
-                de abrir o destino.
+                Links com <strong>#jogos</strong> na tag exibem um pop-up de
+                apoio antes de abrir o destino.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -653,78 +652,6 @@ export function AdminClient({
                 <Plus className="h-4 w-4" />
                 <span>Adicionar Link</span>
               </button>
-              <button
-                type="button"
-                onClick={() => addLink("games")}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#FFD600]/45 bg-[#FFD600]/15 px-3 py-2 text-xs font-bold text-[#FFD600] transition-colors hover:bg-[#FFD600] hover:text-[#050507]"
-              >
-                <Plus className="h-4 w-4" />
-                <span>Adicionar Jogo da Vez</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Título e subtítulo da seção Jogos da Vez */}
-          <div className="mt-4 rounded-xl border border-[#FFD600]/20 bg-[#050507]/60 p-3.5">
-            <p className="mb-2 text-[11px] font-semibold text-[#FFD600]">
-              Cabeçalho da seção &quot;Jogos da Vez&quot; (aparece acima dos jogos marcados abaixo)
-            </p>
-            <div className="grid gap-2.5 sm:grid-cols-3">
-              <input
-                type="text"
-                value={config.gamesSection?.title ?? "Jogos da Vez"}
-                onChange={(e) =>
-                  setConfig((prev) => ({
-                    ...prev,
-                    gamesSection: {
-                      title: e.target.value,
-                      subtitle:
-                        prev.gamesSection?.subtitle ??
-                        "Os mais hypados que viralizaram nos vídeos!",
-                      badge: prev.gamesSection?.badge ?? "HYPADOS",
-                    },
-                  }))
-                }
-                placeholder="Jogos da Vez"
-                className="rounded-lg border border-white/15 bg-[#0B0D14] px-3 py-1.5 text-xs text-white outline-none focus:border-[#FFD600]"
-              />
-              <input
-                type="text"
-                value={
-                  config.gamesSection?.subtitle ??
-                  "Os mais hypados que viralizaram nos vídeos!"
-                }
-                onChange={(e) =>
-                  setConfig((prev) => ({
-                    ...prev,
-                    gamesSection: {
-                      title: prev.gamesSection?.title ?? "Jogos da Vez",
-                      subtitle: e.target.value,
-                      badge: prev.gamesSection?.badge ?? "HYPADOS",
-                    },
-                  }))
-                }
-                placeholder="Subtítulo da seção"
-                className="rounded-lg border border-white/15 bg-[#0B0D14] px-3 py-1.5 text-xs text-white outline-none focus:border-[#FFD600]"
-              />
-              <input
-                type="text"
-                value={config.gamesSection?.badge ?? "HYPADOS"}
-                onChange={(e) =>
-                  setConfig((prev) => ({
-                    ...prev,
-                    gamesSection: {
-                      title: prev.gamesSection?.title ?? "Jogos da Vez",
-                      subtitle:
-                        prev.gamesSection?.subtitle ??
-                        "Os mais hypados que viralizaram nos vídeos!",
-                      badge: e.target.value,
-                    },
-                  }))
-                }
-                placeholder="Badge (ex: HYPADOS)"
-                className="rounded-lg border border-white/15 bg-[#0B0D14] px-3 py-1.5 text-xs text-white outline-none focus:border-[#FFD600]"
-              />
             </div>
           </div>
 
