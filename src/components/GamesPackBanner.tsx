@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion, type Variants } from "framer-motion";
-import { ArrowRight, HeartHandshake, Sparkles, Ticket, Trophy } from "lucide-react";
+import { ArrowRight, Gamepad2, HeartHandshake, Sparkles, Ticket, Trophy } from "lucide-react";
 import type { GamesPackConfig } from "@/data/config";
 
 interface GamesPackBannerProps {
@@ -88,8 +88,16 @@ export function GamesPackBanner({
         </div>
       </MotionLink>
 
-      {/* Botões discretos para ver o Mural e os Sorteios */}
+      {/* Botões discretos para Jogos de Navegador, Mural e Sorteios */}
       <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2">
+        <Link
+          href="/jogos"
+          className="inline-flex items-center gap-1.5 rounded-full border border-purple-400/40 bg-purple-500/15 px-3.5 py-1.5 text-xs font-semibold text-purple-200 transition-colors hover:border-purple-400/75 hover:bg-purple-500/25"
+        >
+          <Gamepad2 className="h-3.5 w-3.5" />
+          <span>Jogos de Navegador</span>
+        </Link>
+
         <Link
           href="/mural"
           className="inline-flex items-center gap-1.5 rounded-full border border-[#FFD600]/25 bg-[#FFD600]/[0.07] px-3.5 py-1.5 text-xs font-medium text-[#FFD600] transition-colors hover:border-[#FFD600]/60 hover:bg-[#FFD600]/15"

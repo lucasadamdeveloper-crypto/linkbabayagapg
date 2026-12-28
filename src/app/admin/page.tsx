@@ -3,6 +3,7 @@ import { getSiteConfig } from "@/lib/store";
 import { listMonthlyTickets, listRecentOrders } from "@/lib/orders";
 import { fetchFederalLottery } from "@/lib/lottery";
 import { listRaffleDraws } from "@/lib/raffles";
+import { getGamesCatalog } from "@/lib/gamesCatalogStore";
 import { getCurrentPeriodMonth } from "@/lib/tiers";
 import { AdminClient } from "@/components/AdminClient";
 
@@ -13,14 +14,16 @@ export default async function AdminPage() {
   const config = await getSiteConfig();
   const currentMonth = getCurrentPeriodMonth();
 
-  const [recentOrders, lottery, draws, currentMonthTickets] = authenticated
-    ? await Promise.all([
-        listRecentOrders(25),
-        fetchFederalLottery(),
-        listRaffleDraws(20),
-        listMonthlyTickets(currentMonth),
-      ])
-    : [[], null, [], []];
+  const [recentOrders, lottery, draws, currentMonthTickets, catalog] =
+    authenticated
+      ? await Promise.all([
+          listRecentOrders(25),
+          fetchFederalLottery(),
+          listRaffleDraws(20),
+          listMonthlyTickets(currentMonth),
+          getGamesCatalog(),
+        ])
+      : [[], null, [], [], { games: [], sites: [] }];
 
   return (
     <AdminClient
@@ -29,6 +32,7 @@ export default async function AdminPage() {
       initialOrders={recentOrders}
       initialLottery={lottery}
       initialDraws={draws}
+      initialCatalog={catalog}
       currentMonth={currentMonth}
       currentMonthTicketsCount={currentMonthTickets.length}
     />
