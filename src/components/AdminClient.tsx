@@ -10,7 +10,6 @@ import {
   ExternalLink,
   Eye,
   EyeOff,
-  Gamepad2,
   HeartHandshake,
   Lock,
   LogOut,
@@ -34,8 +33,6 @@ import type {
 } from "@/data/config";
 import type { FederalLotteryResult } from "@/lib/lottery";
 import type { RaffleDrawItem } from "@/lib/raffles";
-import type { BrowserGameItem, GameStatus } from "@/data/gamesCatalog";
-import type { GamesCatalogData } from "@/lib/gamesCatalogStore";
 import { BrandIcon } from "@/components/Icons";
 
 interface RecentOrderItem {
@@ -58,7 +55,6 @@ interface AdminClientProps {
   initialOrders: RecentOrderItem[];
   initialLottery: FederalLotteryResult | null;
   initialDraws: RaffleDrawItem[];
-  initialCatalog: GamesCatalogData;
   currentMonth: string;
   currentMonthTicketsCount: number;
 }
@@ -92,7 +88,6 @@ export function AdminClient({
   initialOrders,
   initialLottery,
   initialDraws,
-  initialCatalog,
   currentMonth,
   currentMonthTicketsCount,
 }: AdminClientProps) {
@@ -104,20 +99,6 @@ export function AdminClient({
   const [loggingIn, setLoggingIn] = useState(false);
 
   const [config, setConfig] = useState<SiteConfig>(initialConfig);
-  const [catalog, setCatalog] = useState<GamesCatalogData>(initialCatalog);
-  const [showCatalogList, setShowCatalogList] = useState(false);
-  const [savingCatalog, setSavingCatalog] = useState(false);
-  const [catalogMessage, setCatalogMessage] = useState<{
-    type: "success" | "error";
-    text: string;
-  } | null>(null);
-  const [newGameTitle, setNewGameTitle] = useState("");
-  const [newGameConsole, setNewGameConsole] = useState("PS2");
-  const [newGameTags, setNewGameTags] = useState("");
-  const [newGameStatus, setNewGameStatus] = useState<GameStatus>("Jogável");
-  const [newGameUrl, setNewGameUrl] = useState("");
-  const [newGameCover, setNewGameCover] = useState("/avatar.jpg");
-  const [newGameNotes, setNewGameNotes] = useState("");
   const [draws, setDraws] = useState<RaffleDrawItem[]>(initialDraws);
   const [raffleTitle, setRaffleTitle] = useState("");
   const [rafflePrize, setRafflePrize] = useState("");
@@ -268,85 +249,6 @@ export function AdminClient({
     if (res.ok) {
       setDraws((prev) => prev.filter((d) => d.id !== id));
     }
-  };
-
-  const persistCatalog = async (nextCatalog: GamesCatalogData) => {
-    setSavingCatalog(true);
-    setCatalogMessage(null);
-    try {
-      const res = await fetch("/api/admin/games", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(nextCatalog),
-      });
-      const data = (await res.json()) as {
-        ok?: boolean;
-        catalog?: GamesCatalogData;
-        error?: string;
-      };
-      if (!res.ok || !data.catalog) {
-        setCatalogMessage({
-          type: "error",
-          text: data.error || "Erro ao salvar catálogo de jogos.",
-        });
-      } else {
-        setCatalog(data.catalog);
-        setCatalogMessage({
-          type: "success",
-          text: `Catálogo atualizado (${data.catalog.games.length} jogos em /jogos)!`,
-        });
-      }
-    } catch {
-      setCatalogMessage({
-        type: "error",
-        text: "Erro de conexão ao salvar catálogo.",
-      });
-    } finally {
-      setSavingCatalog(false);
-    }
-  };
-
-  const handleAddCatalogGame = async () => {
-    if (!newGameTitle.trim() || !newGameUrl.trim()) {
-      setCatalogMessage({
-        type: "error",
-        text: "Preencha pelo menos o nome do jogo e o link.",
-      });
-      return;
-    }
-
-    const item: BrowserGameItem = {
-      id: `game-${Date.now()}`,
-      title: newGameTitle.trim(),
-      console: newGameConsole.trim() || "Navegador",
-      tags: newGameTags
-        .split(",")
-        .map((t) => t.trim().toLowerCase())
-        .filter(Boolean),
-      status: newGameStatus,
-      url: newGameUrl.trim(),
-      cover: newGameCover.trim() || "/avatar.jpg",
-      notes: newGameNotes.trim() || undefined,
-    };
-
-    const nextCatalog: GamesCatalogData = {
-      ...catalog,
-      games: [...catalog.games, item],
-    };
-
-    await persistCatalog(nextCatalog);
-    setNewGameTitle("");
-    setNewGameTags("");
-    setNewGameUrl("");
-    setNewGameNotes("");
-  };
-
-  const handleRemoveCatalogGame = async (id: string) => {
-    const nextCatalog: GamesCatalogData = {
-      ...catalog,
-      games: catalog.games.filter((g) => g.id !== id),
-    };
-    await persistCatalog(nextCatalog);
   };
 
   const processImageFile = (
@@ -1592,190 +1494,7 @@ export function AdminClient({
           )}
         </section>
 
-        {/* 7. CATÁLOGO JOGOS DE NAVEGADOR (/jogos) */}
-        <section className="rounded-2xl border border-purple-400/30 bg-[#0B0D14]/85 p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-purple-400/35 bg-purple-500/15 text-purple-300">
-                <Gamepad2 className="h-5 w-5" />
-              </div>
-              <div>
-                <h2 className="font-display text-base font-bold text-white">
-                  Catálogo Jogos de Navegador (/jogos)
-                </h2>
-                <p className="text-xs text-slate-400">
-                  {catalog.games.length} jogos cadastrados • Adicione ou remova
-                  jogos da aba estilo Notion
-                </p>
-              </div>
-            </div>
-
-            <Link
-              href="/jogos"
-              target="_blank"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-purple-400/50 hover:text-white"
-            >
-              <span>Abrir /jogos</span>
-              <ExternalLink className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-
-          {/* Adicionar novo jogo */}
-          <div className="mt-4 rounded-xl border border-white/10 bg-[#050507]/80 p-4">
-            <h3 className="text-xs font-bold text-purple-200 uppercase">
-              + Adicionar novo jogo ao catálogo
-            </h3>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <input
-                type="text"
-                value={newGameTitle}
-                onChange={(e) => setNewGameTitle(e.target.value)}
-                placeholder="Nome do jogo (ex: Silent Hill 2)"
-                className="rounded-lg border border-white/15 bg-[#0B0D14] px-3 py-2 text-sm text-white outline-none focus:border-purple-400"
-              />
-              <input
-                type="text"
-                value={newGameUrl}
-                onChange={(e) => setNewGameUrl(e.target.value)}
-                placeholder="Link do jogo (https://...)"
-                className="rounded-lg border border-white/15 bg-[#0B0D14] px-3 py-2 text-sm text-white outline-none focus:border-purple-400"
-              />
-              <input
-                type="text"
-                value={newGameConsole}
-                onChange={(e) => setNewGameConsole(e.target.value)}
-                placeholder="Console (PS2, PSP, PC, N64...)"
-                className="rounded-lg border border-white/15 bg-[#0B0D14] px-3 py-2 text-xs text-white outline-none focus:border-purple-400"
-              />
-              <input
-                type="text"
-                value={newGameTags}
-                onChange={(e) => setNewGameTags(e.target.value)}
-                placeholder="Tags separadas por vírgula (ação, corrida)"
-                className="rounded-lg border border-white/15 bg-[#0B0D14] px-3 py-2 text-xs text-white outline-none focus:border-purple-400"
-              />
-              <select
-                value={newGameStatus}
-                onChange={(e) => setNewGameStatus(e.target.value as GameStatus)}
-                className="rounded-lg border border-white/15 bg-[#0B0D14] px-3 py-2 text-xs text-white outline-none focus:border-purple-400"
-              >
-                <option value="Jogável">Jogável</option>
-                <option value="Em desenvolvimento">Em desenvolvimento</option>
-              </select>
-              <div className="flex items-center gap-2">
-                <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.05] px-3 py-2 text-xs text-white hover:border-purple-400">
-                  <Upload className="h-3.5 w-3.5 text-purple-300" />
-                  <span>Capa</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => {
-                      const f = e.target.files?.[0];
-                      if (f) {
-                        processImageFile(f, 320, false, (url) =>
-                          setNewGameCover(url)
-                        );
-                      }
-                    }}
-                    className="hidden"
-                  />
-                </label>
-                <input
-                  type="text"
-                  value={
-                    newGameCover.startsWith("data:")
-                      ? "Imagem enviada"
-                      : newGameCover
-                  }
-                  readOnly={newGameCover.startsWith("data:")}
-                  onChange={(e) => setNewGameCover(e.target.value)}
-                  placeholder="URL da capa"
-                  className="min-w-0 flex-1 rounded-lg border border-white/15 bg-[#0B0D14] px-2.5 py-2 text-xs text-slate-300 outline-none"
-                />
-              </div>
-              <input
-                type="text"
-                value={newGameNotes}
-                onChange={(e) => setNewGameNotes(e.target.value)}
-                placeholder="Observações opcionais (ex: Precisa de cadastro, sem pular cutscene)"
-                className="rounded-lg border border-white/15 bg-[#0B0D14] px-3 py-2 text-xs text-white outline-none focus:border-purple-400 sm:col-span-2"
-              />
-            </div>
-
-            {catalogMessage && (
-              <p
-                className={`mt-3 rounded-lg border px-3 py-2 text-xs ${
-                  catalogMessage.type === "success"
-                    ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
-                    : "border-red-500/40 bg-red-500/10 text-red-300"
-                }`}
-              >
-                {catalogMessage.text}
-              </p>
-            )}
-
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={() => void handleAddCatalogGame()}
-                disabled={savingCatalog}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-purple-400 px-4 py-2 text-xs font-bold text-[#050507] transition-opacity hover:opacity-90 disabled:opacity-60"
-              >
-                <Plus className="h-4 w-4" />
-                <span>
-                  {savingCatalog ? "Salvando..." : "Adicionar Jogo em /jogos"}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setShowCatalogList((v) => !v)}
-                className="text-xs font-semibold text-purple-300 hover:underline"
-              >
-                {showCatalogList
-                  ? "Ocultar lista de jogos"
-                  : `Gerenciar ${catalog.games.length} jogos existentes`}
-              </button>
-            </div>
-          </div>
-
-          {showCatalogList && (
-            <div className="mt-4 max-h-80 space-y-2 overflow-y-auto pr-1">
-              {catalog.games.map((g) => (
-                <div
-                  key={g.id}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-[#050507]/80 px-3 py-2 text-xs"
-                >
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <img
-                      src={g.cover}
-                      alt={g.title}
-                      className="h-9 w-7 shrink-0 rounded object-cover"
-                    />
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold text-white">
-                        {g.title}
-                      </p>
-                      <p className="truncate text-[11px] text-slate-400">
-                        {g.console} • {g.status}
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => void handleRemoveCatalogGame(g.id)}
-                    title="Remover jogo"
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-red-500/25 bg-red-500/10 text-red-300 hover:bg-red-500/20"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
-        {/* 8. RODAPÉ & CONTATO COMERCIAL */}
+        {/* 7. RODAPÉ & CONTATO COMERCIAL */}
         <section className="rounded-2xl border border-white/10 bg-[#0B0D14]/80 p-5">
           <h2 className="font-display text-base font-bold text-white">
             Rodapé & Contato Comercial

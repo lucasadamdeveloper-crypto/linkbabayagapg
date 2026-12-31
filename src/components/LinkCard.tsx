@@ -4,11 +4,14 @@ import { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  AlertTriangle,
   ArrowRight,
+  CheckCircle2,
   ChevronRight,
   ExternalLink,
   HeartHandshake,
-  Sparkles,
+  ShieldAlert,
+  Terminal,
   X,
 } from "lucide-react";
 import type { LinkItem } from "@/data/config";
@@ -162,7 +165,7 @@ export function LinkCard({ item, index }: LinkCardProps) {
         )}
       </motion.div>
 
-      {/* Pop-up de Apoio antes de abrir links #jogos / Jogos da Vez */}
+      {/* Pop-up de Aviso de Link de Terceiro + Segurança + Apoio antes de abrir links #jogos */}
       <AnimatePresence>
         {showSupportPopup && (
           <motion.div
@@ -170,7 +173,7 @@ export function LinkCard({ item, index }: LinkCardProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setShowSupportPopup(false)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.94, y: 14 }}
@@ -181,7 +184,7 @@ export function LinkCard({ item, index }: LinkCardProps) {
               role="dialog"
               aria-modal="true"
               aria-labelledby={`support-popup-${item.id}`}
-              className="relative w-full max-w-sm overflow-hidden rounded-2xl border border-[#FFD600]/35 bg-[#090B12] p-6 shadow-[0_0_50px_rgba(255,214,0,0.2)]"
+              className="relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-2xl border border-amber-400/40 bg-[#090B12] p-5 shadow-[0_0_55px_rgba(255,214,0,0.18)] sm:p-6"
             >
               <button
                 type="button"
@@ -192,48 +195,96 @@ export function LinkCard({ item, index }: LinkCardProps) {
                 <X className="h-4 w-4" />
               </button>
 
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FFD600]/35 bg-[#FFD600]/10 px-3 py-1 text-[10px] font-bold tracking-wider text-[#FFD600] uppercase">
-                <Sparkles className="h-3 w-3" />
-                <span>Apoie o Babayaga</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-500/15 px-3 py-1 text-[10px] font-bold tracking-wider text-amber-300 uppercase">
+                <ShieldAlert className="h-3.5 w-3.5" />
+                <span>Aviso Importante • Link Externo</span>
               </span>
 
               <h2
                 id={`support-popup-${item.id}`}
-                className="font-display mt-3.5 text-lg font-bold leading-snug text-white"
+                className="font-display mt-3 pr-7 text-lg font-bold leading-snug text-white"
               >
-                Antes de ir para {item.title}...
+                Antes de abrir {item.title}
               </h2>
 
-              <p className="mt-2 text-xs leading-relaxed text-slate-300">
-                Que tal fortalecer a comunidade com{" "}
-                <strong className="text-[#FFD600]">qualquer valor</strong>? Seu
-                apoio ajuda em sorteios, rifas, jogadores que não têm condição e
-                coloca seu <strong className="text-white">@</strong> no{" "}
-                <strong className="text-[#FFD600]">Mural dos Apoiadores</strong>!
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+                Este é um{" "}
+                <strong className="text-white">link de terceiro</strong> que
+                direciona você para o{" "}
+                <strong className="text-[#38BDF8]">
+                  site oficial do criador / hospedagem do jogo
+                </strong>
+                . Não temos controle sobre os anúncios exibidos lá fora.
               </p>
 
-              <div className="mt-5 flex flex-col gap-2.5">
+              {/* Alertas de AdBlock e Golpe de CMD */}
+              <div className="mt-3.5 space-y-2.5">
+                <div className="flex items-start gap-2.5 rounded-xl border border-amber-400/30 bg-amber-500/[0.08] p-3">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+                  <p className="text-[11.5px] leading-relaxed text-amber-100/95">
+                    <strong className="text-amber-300">
+                      Use AdBlock (igual site de filme grátis):
+                    </strong>{" "}
+                    o jogo não tem vírus, mas o site externo pode abrir{" "}
+                    <strong>pop-ups e novas abas de anúncios</strong>. Instale
+                    um bloqueador de anúncios antes de jogar para evitar isso.
+                  </p>
+                </div>
+
+                <div className="flex items-start gap-2.5 rounded-xl border border-red-500/40 bg-red-950/35 p-3">
+                  <Terminal className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+                  <p className="text-[11.5px] leading-relaxed text-red-100/95">
+                    <strong className="text-red-300">
+                      NUNCA cole códigos no CMD / Executar (Win+R):
+                    </strong>{" "}
+                    se algum anúncio pedir para copiar comando no Windows, rodar
+                    código no CMD ou baixar instalador estranho,{" "}
+                    <strong>feche na hora!</strong> Jogo de navegador não pede
+                    isso.
+                  </p>
+                </div>
+              </div>
+
+              {/* Convite de Apoio ao Criador */}
+              <div className="mt-3.5 rounded-xl border border-[#FFD600]/25 bg-[#FFD600]/[0.06] px-3.5 py-2.5">
+                <p className="text-[11.5px] leading-relaxed text-slate-300">
+                  Curte os jogos que o{" "}
+                  <strong className="text-[#FFD600]">BABAYAGAPG</strong> garimpa
+                  nos vídeos?{" "}
+                  <strong className="text-white">
+                    Apoie com qualquer valor
+                  </strong>{" "}
+                  para fortalecer sorteios, rifas e entrar no{" "}
+                  <strong className="text-[#FFD600]">
+                    Mural dos Apoiadores
+                  </strong>
+                  !
+                </p>
+              </div>
+
+              <div className="mt-4 flex flex-col gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleContinueToLink}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00A3FF] to-[#38BDF8] px-4 py-3 text-sm font-bold text-[#050507] shadow-[0_0_22px_rgba(0,163,255,0.28)] transition-opacity hover:opacity-95"
+                >
+                  <CheckCircle2 className="h-4 w-4" />
+                  <span>Compreendo e quero jogar</span>
+                  {isInternal ? (
+                    <ArrowRight className="h-4 w-4" />
+                  ) : (
+                    <ExternalLink className="h-4 w-4" />
+                  )}
+                </button>
+
                 <Link
                   href="/apoie"
                   onClick={() => setShowSupportPopup(false)}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00A3FF] to-[#FFD600] px-4 py-3 text-sm font-bold text-[#050507] shadow-[0_0_20px_rgba(255,214,0,0.2)] transition-opacity hover:opacity-95"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#FFD600]/45 bg-[#FFD600]/12 px-4 py-2.5 text-xs font-bold text-[#FFD600] transition-colors hover:bg-[#FFD600] hover:text-[#050507]"
                 >
                   <HeartHandshake className="h-4 w-4" />
                   <span>Apoiar com Pix (Qualquer Valor)</span>
                 </Link>
-
-                <button
-                  type="button"
-                  onClick={handleContinueToLink}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-xs font-semibold text-slate-200 transition-colors hover:border-[#00A3FF]/50 hover:text-white"
-                >
-                  <span>Continuar para o Jogo</span>
-                  {isInternal ? (
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  ) : (
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  )}
-                </button>
               </div>
             </motion.div>
           </motion.div>
