@@ -5,12 +5,14 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Copy, ExternalLink, Lock, Mail, X } from "lucide-react";
 import type { SiteConfig } from "@/data/config";
+import { VisitCounter } from "@/components/VisitCounter";
 
 interface FooterProps {
   footer: SiteConfig["footer"];
+  initialVisits?: number;
 }
 
-export function Footer({ footer }: FooterProps) {
+export function Footer({ footer, initialVisits = 0 }: FooterProps) {
   const [modalOpen, setModalOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const currentYear = new Date().getFullYear();
@@ -72,6 +74,7 @@ export function Footer({ footer }: FooterProps) {
               <span>Gerenciar links</span>
             </Link>
           </div>
+          <VisitCounter initialCount={initialVisits} />
         </div>
       </motion.footer>
 

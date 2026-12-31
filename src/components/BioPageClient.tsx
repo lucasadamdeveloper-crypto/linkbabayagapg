@@ -12,6 +12,7 @@ import { Footer } from "@/components/Footer";
 
 interface BioPageClientProps {
   config: SiteConfig;
+  initialVisits?: number;
 }
 
 const containerVariants: Variants = {
@@ -37,7 +38,7 @@ const itemVariants: Variants = {
   },
 };
 
-export function BioPageClient({ config }: BioPageClientProps) {
+export function BioPageClient({ config, initialVisits = 0 }: BioPageClientProps) {
   const mainLinks = config.links.filter((l) => l.section !== "games");
   const gamesLinks = config.links.filter((l) => l.section === "games");
   const gamesHeader = config.gamesSection ?? {
@@ -134,7 +135,7 @@ export function BioPageClient({ config }: BioPageClientProps) {
           </motion.div>
 
           {/* 5. Rodapé Minimalista */}
-          <Footer footer={config.footer} />
+          <Footer footer={config.footer} initialVisits={initialVisits} />
         </main>
       </div>
     </MotionConfig>
