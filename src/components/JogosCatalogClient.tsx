@@ -546,9 +546,12 @@ export function JogosCatalogClient({
                 )}
 
                 <div className="space-y-3 p-4 sm:p-5">
-                  {activeGame?.notes && (
-                    <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-xs leading-relaxed whitespace-pre-line text-slate-200">
-                      {activeGame.notes}
+                  {activeGame && (
+                    <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/[0.08] px-3 py-2.5 text-xs font-medium text-emerald-300">
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                      <span>
+                        Todos os jogos da lista já foram testados e aprovados.
+                      </span>
                     </div>
                   )}
 
