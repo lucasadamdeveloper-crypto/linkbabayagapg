@@ -214,7 +214,12 @@ export function LinkCard({ item, index }: LinkCardProps) {
                 <strong className="text-[#38BDF8]">
                   site oficial do criador / hospedagem do jogo
                 </strong>
-                . Não temos controle sobre os anúncios exibidos lá fora.
+                . Como é apenas um diretório de links e{" "}
+                <strong className="text-white">
+                  não temos controle sobre sites externos
+                </strong>
+                , não controlamos os anúncios exibidos lá e o jogo pode sair do
+                ar a qualquer momento.
               </p>
 
               {/* Alertas de AdBlock e Golpe de CMD */}

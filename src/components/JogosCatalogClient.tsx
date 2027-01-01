@@ -557,7 +557,13 @@ export function JogosCatalogClient({
                     <strong className="text-white">
                       site externo do criador / hospedagem do jogo
                     </strong>{" "}
-                    (não pertence ao {config.profile.name}).
+                    (não pertence ao {config.profile.name}). Como esta página é
+                    apenas uma lista que reúne esses links e{" "}
+                    <strong className="text-white">
+                      não temos controle sobre os sites de terceiros
+                    </strong>
+                    , qualquer jogo pode sair do ar ou ficar indisponível a
+                    qualquer momento.
                   </p>
 
                   {/* Alerta AdBlock */}
