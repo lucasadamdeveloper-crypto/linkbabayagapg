@@ -149,11 +149,14 @@ export function JogosCatalogClient({
             <div className="rounded-2xl border border-[#00A3FF]/30 bg-[#0A1322]/75 p-4 backdrop-blur-xl">
               <div className="flex items-start gap-3">
                 <span className="text-lg">👋</span>
-                <p className="text-xs leading-relaxed text-slate-200 sm:text-[13px]">
-                  Aqui ficam todos os jogos e sites que aparecem nos vídeos. Viu
-                  um que curtiu? É só clicar no card e jogar direto no navegador,
-                  sem instalar nada.
-                </p>
+                <div className="space-y-2">
+                  <p className="text-xs leading-relaxed text-slate-200 sm:text-[13px]">
+                    É só clicar e jogar direto no navegador sem instalar nada.
+                  </p>
+                  <p className="text-xs font-bold leading-relaxed text-[#FF4D4D] sm:text-[13px]">
+                    Atenção: a qualquer momento o jogo pode ficar indisponível.
+                  </p>
+                </div>
               </div>
             </div>
 
