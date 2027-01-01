@@ -144,6 +144,7 @@ export function LinkCard({ item, index }: LinkCardProps) {
         ) : isInternal ? (
           <MotionLink
             href={item.url}
+            prefetch={false}
             whileHover={{ y: -3, scale: 1.01 }}
             whileTap={{ scale: 0.985 }}
             transition={{ type: "spring", stiffness: 420, damping: 26 }}
@@ -288,6 +289,7 @@ export function LinkCard({ item, index }: LinkCardProps) {
 
                 <Link
                   href="/apoie"
+                  prefetch={false}
                   onClick={() => setShowSupportPopup(false)}
                   className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#FFD600]/45 bg-[#FFD600]/12 px-4 py-2.5 text-xs font-bold text-[#FFD600] transition-colors hover:bg-[#FFD600] hover:text-[#050507]"
                 >

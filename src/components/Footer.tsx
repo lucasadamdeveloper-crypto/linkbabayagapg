@@ -68,6 +68,7 @@ export function Footer({ footer, initialVisits = 0 }: FooterProps) {
           <div className="pt-1">
             <Link
               href="/admin"
+              prefetch={false}
               className="inline-flex items-center gap-1 text-[11px] text-slate-600 transition-colors hover:text-slate-300"
             >
               <Lock className="h-3 w-3" />

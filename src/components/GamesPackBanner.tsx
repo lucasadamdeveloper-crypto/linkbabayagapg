@@ -26,6 +26,7 @@ export function GamesPackBanner({
     >
       <MotionLink
         href="/apoie"
+        prefetch={false}
         whileHover={{ y: -3, scale: 1.01 }}
         whileTap={{ scale: 0.985 }}
         transition={{ type: "spring", stiffness: 380, damping: 25 }}
@@ -92,6 +93,7 @@ export function GamesPackBanner({
       <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2">
         <Link
           href="/mural"
+          prefetch={false}
           className="inline-flex items-center gap-1.5 rounded-full border border-[#FFD600]/25 bg-[#FFD600]/[0.07] px-3.5 py-1.5 text-xs font-medium text-[#FFD600] transition-colors hover:border-[#FFD600]/60 hover:bg-[#FFD600]/15"
         >
           <Trophy className="h-3.5 w-3.5" />
@@ -100,6 +102,7 @@ export function GamesPackBanner({
 
         <Link
           href="/sorteios"
+          prefetch={false}
           className="inline-flex items-center gap-1.5 rounded-full border border-[#00A3FF]/30 bg-[#00A3FF]/[0.08] px-3.5 py-1.5 text-xs font-medium text-[#38BDF8] transition-colors hover:border-[#00A3FF]/65 hover:bg-[#00A3FF]/15"
         >
           <Ticket className="h-3.5 w-3.5" />

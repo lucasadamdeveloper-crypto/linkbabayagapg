@@ -25,6 +25,7 @@ import type { SiteConfig } from "@/data/config";
 import type { BrowserGameItem } from "@/data/gamesCatalog";
 import type { GamesCatalogData } from "@/lib/gamesCatalogStore";
 import { AmbientBackground } from "@/components/AmbientBackground";
+import { GameCover } from "@/components/GameCover";
 
 interface JogosCatalogClientProps {
   config: SiteConfig;
@@ -89,6 +90,7 @@ export function JogosCatalogClient({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Link
               href="/"
+              prefetch={false}
               className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-slate-300 backdrop-blur-md transition-colors hover:border-[#00A3FF]/50 hover:text-white"
             >
               <ArrowLeft className="h-3.5 w-3.5 text-[#00A3FF]" />
@@ -98,6 +100,7 @@ export function JogosCatalogClient({
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 href="/mural"
+                prefetch={false}
                 className="inline-flex items-center gap-1.5 rounded-full border border-[#FFD600]/35 bg-[#FFD600]/10 px-3 py-1.5 text-xs font-semibold text-[#FFD600] transition-colors hover:bg-[#FFD600] hover:text-[#050507]"
               >
                 <Trophy className="h-3.5 w-3.5" />
@@ -105,6 +108,7 @@ export function JogosCatalogClient({
               </Link>
               <Link
                 href="/sorteios"
+                prefetch={false}
                 className="inline-flex items-center gap-1.5 rounded-full border border-[#00A3FF]/40 bg-[#00A3FF]/10 px-3 py-1.5 text-xs font-semibold text-[#38BDF8] transition-colors hover:bg-[#00A3FF]/20"
               >
                 <Ticket className="h-3.5 w-3.5" />
@@ -112,6 +116,7 @@ export function JogosCatalogClient({
               </Link>
               <Link
                 href="/apoie"
+                prefetch={false}
                 className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#00A3FF] to-[#FFD600] px-3.5 py-1.5 text-xs font-bold text-[#050507] transition-opacity hover:opacity-95"
               >
                 <HeartHandshake className="h-3.5 w-3.5" />
@@ -344,10 +349,9 @@ export function JogosCatalogClient({
                     >
                       {/* Capa */}
                       <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#050507]">
-                        <img
+                        <GameCover
                           src={game.cover}
                           alt={game.title}
-                          loading="lazy"
                           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-[#0B0D14] via-transparent to-black/25" />
@@ -412,10 +416,9 @@ export function JogosCatalogClient({
                         className="group flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-white/[0.04]"
                       >
                         <div className="flex min-w-0 items-center gap-3">
-                          <img
+                          <GameCover
                             src={game.cover}
                             alt={game.title}
-                            loading="lazy"
                             className="h-12 w-10 shrink-0 rounded-lg border border-white/10 object-cover"
                           />
                           <div className="min-w-0">
@@ -499,7 +502,7 @@ export function JogosCatalogClient({
 
                 {activeGame ? (
                   <div className="flex items-center gap-4 border-b border-white/10 bg-[#050507]/70 p-4">
-                    <img
+                    <GameCover
                       src={activeGame.cover}
                       alt={activeGame.title}
                       className="h-24 w-20 shrink-0 rounded-xl border border-white/15 object-cover"
@@ -632,6 +635,7 @@ export function JogosCatalogClient({
 
                     <Link
                       href="/apoie"
+                      prefetch={false}
                       onClick={() => {
                         setActiveGame(null);
                         setActiveSite(null);

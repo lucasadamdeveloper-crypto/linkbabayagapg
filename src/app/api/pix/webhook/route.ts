@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { fetchMercadoPagoPayment } from "@/lib/mercadopago";
 import {
@@ -50,7 +51,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ received: true, orderFound: false });
     }
 
-    await verifyAndConfirmOrder(order);
+    const confirmed = await verifyAndConfirmOrder(order);
+    if (confirmed.status === "paid") {
+      revalidatePath("/mural");
+      revalidatePath("/sorteios");
+    }
 
     return NextResponse.json({ received: true, processed: true });
   } catch (error) {

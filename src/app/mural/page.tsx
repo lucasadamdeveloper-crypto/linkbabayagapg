@@ -4,7 +4,7 @@ import { listGroupedMuralSupporters } from "@/lib/orders";
 import { formatPeriodMonthLabel, getCurrentPeriodMonth } from "@/lib/tiers";
 import { MuralClient } from "@/components/MuralClient";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
   const config = await getSiteConfig();

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getSiteConfig } from "@/lib/store";
 import { SupportPageClient } from "@/components/SupportPageClient";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
   const config = await getSiteConfig();

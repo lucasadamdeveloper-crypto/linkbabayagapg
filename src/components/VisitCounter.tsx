@@ -8,6 +8,9 @@ interface VisitCounterProps {
 }
 
 const ONE_HOUR_MS = 60 * 60 * 1000;
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+const STORAGE_TS_KEY = "babayaga_visit_ts";
+const STORAGE_COUNT_KEY = "babayaga_visit_count";
 
 export function VisitCounter({ initialCount }: VisitCounterProps) {
   const [count, setCount] = useState<number>(initialCount);
@@ -18,16 +21,44 @@ export function VisitCounter({ initialCount }: VisitCounterProps) {
 
     if (!recordedRef.current) {
       recordedRef.current = true;
-      fetch("/api/visits", { method: "POST" })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data: { count?: number } | null) => {
-          if (active && typeof data?.count === "number") {
-            setCount(data.count);
+
+      let shouldRecord = true;
+      try {
+        const lastTs = Number(window.localStorage.getItem(STORAGE_TS_KEY) || "0");
+        const cachedCount = Number(
+          window.localStorage.getItem(STORAGE_COUNT_KEY) || "0"
+        );
+        if (lastTs && Date.now() - lastTs < ONE_DAY_MS) {
+          shouldRecord = false;
+          if (cachedCount > initialCount) {
+            setCount(cachedCount);
           }
-        })
-        .catch(() => {
-          // Mantém o valor inicial em caso de erro de rede
-        });
+        }
+      } catch {
+        // Ignora indisponibilidade de localStorage
+      }
+
+      if (shouldRecord) {
+        fetch("/api/visits", { method: "POST" })
+          .then((res) => (res.ok ? res.json() : null))
+          .then((data: { count?: number } | null) => {
+            if (active && typeof data?.count === "number") {
+              setCount(data.count);
+              try {
+                window.localStorage.setItem(STORAGE_TS_KEY, String(Date.now()));
+                window.localStorage.setItem(
+                  STORAGE_COUNT_KEY,
+                  String(data.count)
+                );
+              } catch {
+                // Ignora indisponibilidade de localStorage
+              }
+            }
+          })
+          .catch(() => {
+            // Mantém o valor inicial em caso de erro de rede
+          });
+      }
     }
 
     const timer = window.setInterval(() => {
@@ -47,7 +78,7 @@ export function VisitCounter({ initialCount }: VisitCounterProps) {
       active = false;
       window.clearInterval(timer);
     };
-  }, []);
+  }, [initialCount]);
 
   const formattedCount = new Intl.NumberFormat("pt-BR").format(count);
 

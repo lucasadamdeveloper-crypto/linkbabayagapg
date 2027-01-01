@@ -3,7 +3,7 @@ import { getSiteConfig } from "@/lib/store";
 import { getGamesCatalog } from "@/lib/gamesCatalogStore";
 import { JogosCatalogClient } from "@/components/JogosCatalogClient";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
   const config = await getSiteConfig();

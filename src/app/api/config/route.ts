@@ -22,6 +22,10 @@ export async function POST(request: Request) {
     const body = (await request.json()) as Partial<SiteConfig>;
     const { config, storage } = await saveSiteConfig(body);
     revalidatePath("/");
+    revalidatePath("/jogos");
+    revalidatePath("/apoie");
+    revalidatePath("/mural");
+    revalidatePath("/sorteios");
     revalidatePath("/admin");
     return NextResponse.json({ ok: true, config, storage });
   } catch (error) {

@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { getOrderById, verifyAndConfirmOrder } from "@/lib/orders";
 import { formatTicketCode, getCurrentPeriodMonth } from "@/lib/tiers";
@@ -23,6 +24,10 @@ export async function GET(request: Request) {
     }
 
     const updatedOrder = await verifyAndConfirmOrder(order);
+    if (updatedOrder.status === "paid") {
+      revalidatePath("/mural");
+      revalidatePath("/sorteios");
+    }
     const amount = Number(updatedOrder.amount);
     const ticketCode =
       updatedOrder.ticket_code ||

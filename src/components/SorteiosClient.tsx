@@ -44,6 +44,7 @@ export function SorteiosClient({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Link
               href="/"
+              prefetch={false}
               className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-slate-300 backdrop-blur-md transition-colors hover:border-[#00A3FF]/50 hover:text-white"
             >
               <ArrowLeft className="h-3.5 w-3.5 text-[#00A3FF]" />
@@ -53,6 +54,7 @@ export function SorteiosClient({
             <div className="flex items-center gap-2">
               <Link
                 href="/mural"
+                prefetch={false}
                 className="inline-flex items-center gap-1.5 rounded-full border border-[#FFD600]/35 bg-[#FFD600]/10 px-3 py-1.5 text-xs font-semibold text-[#FFD600] transition-colors hover:bg-[#FFD600] hover:text-[#050507]"
               >
                 <Trophy className="h-3.5 w-3.5" />
@@ -61,6 +63,7 @@ export function SorteiosClient({
 
               <Link
                 href="/apoie"
+                prefetch={false}
                 className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#00A3FF] to-[#FFD600] px-3.5 py-1.5 text-xs font-bold text-[#050507] transition-opacity hover:opacity-95"
               >
                 <HeartHandshake className="h-3.5 w-3.5" />
@@ -174,6 +177,7 @@ export function SorteiosClient({
                 </span>
                 <Link
                   href="/apoie"
+                  prefetch={false}
                   className="font-bold text-[#00A3FF] hover:underline"
                 >
                   Participar agora →
@@ -220,6 +224,7 @@ export function SorteiosClient({
                 </p>
                 <Link
                   href="/apoie"
+                  prefetch={false}
                   className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#00A3FF] to-[#FFD600] px-4 py-2 text-xs font-bold text-[#050507]"
                 >
                   <Ticket className="h-3.5 w-3.5" />
