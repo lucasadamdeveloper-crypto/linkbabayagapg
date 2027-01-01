@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   ChevronRight,
   ExternalLink,
+  Globe,
   HeartHandshake,
   ShieldAlert,
   Terminal,
@@ -207,23 +208,26 @@ export function LinkCard({ item, index }: LinkCardProps) {
                 Antes de abrir {item.title}
               </h2>
 
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
-                Este é um{" "}
-                <strong className="text-white">link de terceiro</strong> que
-                direciona você para o{" "}
-                <strong className="text-[#38BDF8]">
-                  site oficial do criador / hospedagem do jogo
-                </strong>
-                . Como é apenas um diretório de links e{" "}
-                <strong className="text-white">
-                  não temos controle sobre sites externos
-                </strong>
-                , não controlamos os anúncios exibidos lá e o jogo pode sair do
-                ar a qualquer momento.
-              </p>
-
-              {/* Alertas de AdBlock e Golpe de CMD */}
+              {/* Alertas de Link Externo, AdBlock e Golpe de CMD */}
               <div className="mt-3.5 space-y-2.5">
+                <div className="flex items-start gap-2.5 rounded-xl border border-[#00A3FF]/30 bg-[#00A3FF]/[0.07] p-3">
+                  <Globe className="mt-0.5 h-4 w-4 shrink-0 text-[#38BDF8]" />
+                  <p className="text-[11.5px] leading-relaxed text-slate-200">
+                    <strong className="text-[#38BDF8]">
+                      Site externo de terceiro:
+                    </strong>{" "}
+                    este link direciona para o{" "}
+                    <strong className="text-white">
+                      site oficial do criador / hospedagem do jogo
+                    </strong>
+                    . Como é apenas um diretório de links e{" "}
+                    <strong className="text-white">
+                      não temos controle sobre sites externos
+                    </strong>
+                    , não controlamos os anúncios exibidos lá e o jogo pode
+                    sair do ar a qualquer momento.
+                  </p>
+                </div>
                 <div className="flex items-start gap-2.5 rounded-xl border border-amber-400/30 bg-amber-500/[0.08] p-3">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
                   <p className="text-[11.5px] leading-relaxed text-amber-100/95">

@@ -555,19 +555,26 @@ export function JogosCatalogClient({
                     </div>
                   )}
 
-                  <p className="text-xs leading-relaxed text-slate-300">
-                    Este link direciona para o{" "}
-                    <strong className="text-white">
-                      site externo do criador / hospedagem do jogo
-                    </strong>{" "}
-                    (não pertence ao {config.profile.name}). Como esta página é
-                    apenas uma lista que reúne esses links e{" "}
-                    <strong className="text-white">
-                      não temos controle sobre os sites de terceiros
-                    </strong>
-                    , qualquer jogo pode sair do ar ou ficar indisponível a
-                    qualquer momento.
-                  </p>
+                  {/* Aviso de Link Externo */}
+                  <div className="flex items-start gap-2.5 rounded-xl border border-[#00A3FF]/30 bg-[#00A3FF]/[0.07] p-3">
+                    <Globe className="mt-0.5 h-4 w-4 shrink-0 text-[#38BDF8]" />
+                    <p className="text-[11.5px] leading-relaxed text-slate-200">
+                      <strong className="text-[#38BDF8]">
+                        Site externo de terceiro:
+                      </strong>{" "}
+                      este link direciona para o{" "}
+                      <strong className="text-white">
+                        site do criador / hospedagem do jogo
+                      </strong>{" "}
+                      (não pertence ao {config.profile.name}). Como esta página
+                      é apenas uma lista que reúne esses links e{" "}
+                      <strong className="text-white">
+                        não temos controle sobre os sites de terceiros
+                      </strong>
+                      , qualquer jogo pode sair do ar ou ficar indisponível a
+                      qualquer momento.
+                    </p>
+                  </div>
 
                   {/* Alerta AdBlock */}
                   <div className="flex items-start gap-2.5 rounded-xl border border-amber-400/30 bg-amber-500/[0.08] p-3">
